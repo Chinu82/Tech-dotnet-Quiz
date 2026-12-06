@@ -1,462 +1,717 @@
 var quizData = [
-
-    /* ============ AJAX FUNDAMENTALS ============ */
     {
-        question: "What does AJAX stand for?",
-        options: ["A JavaScript And XML", "Asynchronous JavaScript And XML", "Automated JavaScript Application Exchange", "Async JSON And XHR"],
-        correctIndex: 1,
-        justification: "AJAX = Asynchronous JavaScript And XML. It is the pattern of exchanging data with a server without reloading the page. Despite 'XML' in the name, JSON has become the dominant format.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Loading...</pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="AJAX success!\\nTitle: "+d.title;});\n<\/script></body>`
+        "question": "What does the 'A' in AJAX actually stand for, and why is it often slightly inaccurate today?",
+        "options": [
+            "Application — the data is only used by client-side applications",
+            "Automated — the browser retries the request automatically if it fails",
+            "Asynchronous — the browser doesn't wait for the response before continuing other work",
+            "Active — the request uses ActiveX objects exclusively"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ 'Asynchronous' — the core idea is that the request happens in the background while the page stays responsive.\n\n✗ 'Automated' — AJAX does not auto-retry; retries are manual or library-level.\n✗ 'Application' — the term describes the mechanism, not the caller.\n✗ 'Active' — ActiveX was only IE's old transport; the term predates and outlives it."
     },
     {
-        question: "What is the main advantage of AJAX over traditional form submission?",
-        options: ["It is faster to code.", "It updates only part of the page without a full reload.", "It works offline.", "It doesn't need a server."],
-        correctIndex: 1,
-        justification: "Traditional submits reload the whole page. AJAX fetches data behind the scenes and updates just the part that changed — faster, smoother UX, preserves scroll and form state.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><button id="b">Load data (no reload!)</button><div id="o" style="margin-top:10px;"></div><script>\ndocument.getElementById("b").onclick = () => {\n  document.getElementById("o").textContent = "Loading...";\n  fetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").innerHTML="<b>"+d.title+"</b><p>"+d.body+"</p>";});\n};\n<\/script></body>`
+        "question": "In 'Asynchronous JavaScript And XML', why is the 'X' (XML) considered misleading today?",
+        "options": [
+            "JSON replaced XML as the dominant data format, but the acronym was kept for historical reasons",
+            "XML was never actually supported by browsers — it was a marketing term",
+            "Browsers removed XML parsing in 2018",
+            "XML is forbidden by CORS — only JSON can cross origins"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ JSON overtook XML because it is lighter and parses natively in JS — but the acronym AJAX stuck.\n\n✗ 'XML never supported' — XML was actually the primary format in the early 2000s; XHR still parses it.\n✗ 'Forbidden by CORS' — CORS governs origins, not content types.\n✗ 'Removed in 2018' — XML parsing is alive (`responseXML`, `DOMParser`)."
     },
     {
-        question: "Which is NOT a valid way to make an AJAX request in the browser?",
-        options: ["XMLHttpRequest", "fetch()", "axios", "document.ajax()"],
-        correctIndex: 3,
-        justification: "XMLHttpRequest is the original browser API. fetch() is the modern standard. axios is a popular library built on XHR. document.ajax() does not exist — that was a fake option.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><p>Open console (F12) and see 3 real ways:</p><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "1. XMLHttpRequest — original (2000s)\\n2. fetch() — modern standard\\n3. axios — library built on XHR\\n\\nAll three end up making HTTP requests.";\n<\/script></body>`
+        "question": "Compared to a full-page form submission, what does AJAX fundamentally avoid?",
+        "options": [
+            "HTTP entirely — AJAX uses WebSocket underneath",
+            "A full document reload — only the targeted part of the DOM is updated",
+            "The server response itself — AJAX responses are always empty",
+            "Cookies being sent — AJAX is always cookie-less"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ AJAX updates part of the page by manipulating the DOM — no full navigation, no state loss.\n\n✗ 'No server response' — AJAX always receives a response (even if empty).\n✗ 'Uses WebSocket' — AJAX is HTTP; WebSocket is a different protocol.\n✗ 'Cookie-less' — cookies are sent based on credentials/same-origin rules, not because of AJAX."
     },
     {
-        question: "What is the same-origin policy?",
-        options: ["All requests must be on the same server.", "A browser rule that blocks scripts from reading responses from a different origin (protocol + host + port).", "A CSS rule.", "An HTTP method."],
-        correctIndex: 1,
-        justification: "Same-origin = same protocol + host + port. Scripts can only read responses from the same origin unless the server explicitly allows cross-origin (CORS). This stops evil.com from reading your bank's data.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst same = (a,b) => { const x=new URL(a), y=new URL(b); return x.protocol===y.protocol && x.host===y.host; };\ndocument.getElementById("o").textContent =\n  "example.com vs example.com/page &rarr; " + same("https://example.com","https://example.com/page") + "\\n" +\n  "example.com vs api.example.com &rarr; " + same("https://example.com","https://api.example.com") + "\\n" +\n  "http vs https &rarr; " + same("http://example.com","https://example.com");\n<\/script></body>`
-    },
-
-    /* ============ HTTP METHODS & STATUS ============ */
-    {
-        question: "Which HTTP method is used to retrieve data without modifying anything?",
-        options: ["POST", "GET", "PUT", "DELETE"],
-        correctIndex: 1,
-        justification: "GET is safe and idempotent — it retrieves data without side effects. GET requests can be cached, bookmarked, and repeated without consequence.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Loading...</pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="GET returned:\\n"+JSON.stringify(d,null,2);});\n<\/script></body>`
+        "question": "Which of these is NOT a native browser API for making AJAX requests?",
+        "options": [
+            "axios",
+            "Both XMLHttpRequest and fetch() are native; axios is a library",
+            "fetch()",
+            "XMLHttpRequest"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ axios is a THIRD-PARTY library — it wraps XHR internally but ships separately.\n\n✗ XMLHttpRequest — native since the late 1990s.\n✗ fetch() — native since ~2015 in modern browsers.\n✗ 'Both XHR and fetch are native' — that statement is true, but the question asks which is NOT native; axios is the odd one out, not XHR or fetch."
     },
     {
-        question: "What is the difference between PUT and PATCH?",
-        options: ["They are identical.", "PUT replaces the entire resource; PATCH updates only specified fields.", "PATCH is deprecated.", "PUT only works for files."],
-        correctIndex: 1,
-        justification: "PUT replaces the entire resource — if you omit a field, it is cleared. PATCH sends only the fields you want to change. PATCH is more common in APIs for partial updates.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Sending PATCH...</pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1",{\n  method:"PATCH",\n  headers:{"Content-Type":"application/json"},\n  body:JSON.stringify({title:"Only title updated"})\n}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="PATCH result:\\n"+JSON.stringify(d,null,2);});\n<\/script></body>`
+        "question": "You click a 'Load more' button. What makes the experience different from a normal form submit?",
+        "options": [
+            "The response is cached forever, so no further requests are made",
+            "The browser doesn't reload the page, so scroll position and form state are preserved",
+            "The server receives no request until the user closes the page",
+            "The browser bypasses HTTPS for speed"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ AJAX preserves page context — scroll, form fields, video playback, anything not replaced stays intact.\n\n✗ 'No request until close' — the request fires immediately on click.\n✗ 'Cached forever' — caching is controlled by headers, not by AJAX.\n✗ 'Bypasses HTTPS' — HTTPS is orthogonal to AJAX."
     },
     {
-        question: "What does HTTP 200 mean?",
-        options: ["Not Found", "Internal Server Error", "OK — request succeeded.", "Moved Permanently"],
-        correctIndex: 2,
-        justification: "2xx = success. 200 OK is the most common. 201 = created, 204 = no content. 3xx = redirects, 4xx = client error, 5xx = server error.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst codes={200:"OK — success",201:"Created",301:"Moved Permanently",304:"Not Modified (cached)",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",500:"Internal Server Error",503:"Service Unavailable"};\ndocument.getElementById("o").textContent = Object.entries(codes).map(([k,v])=>k+" = "+v).join("\\n");\n<\/script></body>`
+        "question": "What is the same-origin policy, and why does it exist?",
+        "options": [
+            "A server-side restriction that blocks cross-origin requests entirely — enforced by the server",
+            "A CSS rule that hides cross-origin elements from view",
+            "A restriction that all requests must hit the exact same URL path — designed to speed up routing",
+            "A browser rule that blocks scripts from reading responses from a different (protocol + host + port) origin — to stop evil.com from reading your bank's data"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Same-origin = same protocol + host + port. The browser blocks READS of cross-origin responses unless the server opts in via CORS.\n\n✗ 'Same URL path' — path is irrelevant; only protocol, host, and port define origin.\n✗ 'Server-enforced' — the BROWSER enforces it; the server cannot force a browser to block.\n✗ 'CSS rule' — same-origin policy is a JS/browser security model, not CSS."
     },
     {
-        question: "Which status code means 'the request succeeded but there is no content to return'?",
-        options: ["200", "201", "204", "404"],
-        correctIndex: 2,
-        justification: "204 No Content is used for successful requests that don't need a body — common for DELETE and PATCH operations where nothing needs to be returned.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1",{method:"DELETE"}).then(r=>{document.getElementById("o").textContent="Status: "+r.status+"\\nBody length: "+(r.status===204?"0 (204 No Content)":"unknown");});\n<\/script></body>`
+        "question": "Which pairing describes the historical evolution of AJAX in the browser?",
+        "options": [
+            "fetch() first, then XMLHttpRequest as a fallback, then libraries",
+            "XMLHttpRequest first (late 1990s), then fetch() (2015+), with libraries like jQuery.ajax and axios on top",
+            "Promise-based fetch first, then callback-based XHR as legacy",
+            "WebSocket first, then XHR, then fetch"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ XHR → fetch → libraries — that's the chronological order. jQuery's `$.ajax` arrived around 2006, axios around 2014, fetch was standardized in 2015.\n\n✗ 'fetch first' — impossible; fetch is much newer.\n✗ 'WebSocket first' — WebSocket came later than XHR.\n✗ 'Promise-based fetch first' — Promises themselves were only standardized in ES6 (2015)."
     },
     {
-        question: "What does HTTP 401 mean, and how does it differ from 403?",
-        options: ["They are identical.", "401 = unauthenticated (not logged in); 403 = authenticated but not authorized (no permission).", "401 = not found; 403 = forbidden.", "401 is deprecated."],
-        correctIndex: 1,
-        justification: "401 Unauthorized means you need to authenticate (missing or invalid credentials). 403 Forbidden means your identity is known but you lack permission. 401 → 'log in'; 403 → 'you don't have access.'",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>{document.getElementById("o").textContent="Real API returned: "+r.status+"\\n\\n401 = not logged in (add credentials)\\n403 = logged in, but no permission\\n404 = resource doesn't exist\\n500 = server crashed";});\n<\/script></body>`
+        "question": "What is the role of the browser when you call fetch() or XHR?",
+        "options": [
+            "The OS handles the request entirely — the browser just shows the loading spinner",
+            "The browser opens a TCP connection to the server, sends the HTTP request, waits for the response, and returns the parsed result to JavaScript",
+            "The server pushes the data directly into the DOM without JS involvement",
+            "The browser immediately returns the final JSON so you never wait"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ The browser is the HTTP client — it handles DNS, TCP, TLS, HTTP framing, and passes the response to your JS code.\n\n✗ 'Returns JSON immediately' — you get a Promise; nothing is synchronous.\n✗ 'Server pushes to DOM' — servers don't touch the DOM; JS does.\n✗ 'OS handles entirely' — the OS provides networking primitives, but the browser composes the HTTP request."
     },
     {
-        question: "What does HTTP 429 mean?",
-        options: ["Not Found", "Too Many Requests — rate limit hit. Retry after the Retry-After header time.", "Server crashed", "Unauthorized"],
-        correctIndex: 1,
-        justification: "429 Too Many Requests means you hit the API's rate limit. Check the Retry-After header for how many seconds to wait. Implement exponential backoff before retrying.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// Simulate: many APIs return 429 + Retry-After\ndocument.getElementById("o").textContent = "429 Too Many Requests means:\\n• You made too many calls in a window\\n• Check response.headers.get('Retry-After')\\n• Wait that many seconds, then retry\\n• Use exponential backoff:\\n  1s, 2s, 4s, 8s, ...";\n<\/script></body>`
-    },
-
-    /* ============ XMLHTTPREQUEST ============ */
-    {
-        question: "What are the five readyState values of XMLHttpRequest?",
-        options: ["start, load, done", "0=UNSENT, 1=OPENED, 2=HEADERS_RECEIVED, 3=LOADING, 4=DONE", "1,2,3,4,5", "pending, loading, done, error, cancelled"],
-        correctIndex: 1,
-        justification: "0 (UNSENT), 1 (OPENED), 2 (HEADERS_RECEIVED), 3 (LOADING), 4 (DONE). The response is fully available at 4. Most code listens to onload which fires at readyState 4.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst xhr = new XMLHttpRequest();\nxhr.open("GET","https://jsonplaceholder.typicode.com/posts/1");\nxhr.onreadystatechange = () => {\n  document.getElementById("o").textContent += "readyState = " + xhr.readyState + "\\n";\n  if (xhr.readyState === 4 && xhr.status === 200) {\n    document.getElementById("o").textContent += "\\nDONE — status " + xhr.status + "\\nTitle: " + JSON.parse(xhr.responseText).title;\n  }\n};\nxhr.send();\n<\/script></body>`
+        "question": "Which readyState values exist on XMLHttpRequest, in order?",
+        "options": [
+            "0 → 2 → 4 (even numbers only, odd numbers deprecated)",
+            "0 → 1 → 2 → 3 → 4 → 5 (five is DONE)",
+            "1 → 2 → 3 → 4 → 5 (starts at OPENED)",
+            "0 → 1 → 2 → 3 → 4 only (four is DONE, five does not exist)"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ 0 (UNSENT) → 1 (OPENED) → 2 (HEADERS_RECEIVED) → 3 (LOADING) → 4 (DONE). There is no state 5.\n\n✗ 'Ends at 5' — a very common misconception; 4 is final.\n✗ 'Starts at 1' — 0 (UNSENT) is real; a fresh XHR starts there.\n✗ 'Even numbers only' — all five states exist and are all used."
     },
     {
-        question: "How do you set a custom header on an XMLHttpRequest?",
-        options: ["xhr.setHeader('X-Token','abc')", "xhr.setRequestHeader('X-Token','abc')", "xhr.headers.push('X-Token','abc')", "xhr.addHeader('X-Token','abc')"],
-        correctIndex: 1,
-        justification: "xhr.setRequestHeader(name, value) sets a request header. Must be called after open() but before send(). Some headers (like Content-Type) are restricted by the browser for security.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst xhr = new XMLHttpRequest();\nxhr.open("GET","https://jsonplaceholder.typicode.com/posts/1");\nxhr.setRequestHeader("X-Custom-Header","deepseek");\nxhr.onload = () => { document.getElementById("o").textContent = "Status: " + xhr.status + "\\nSent X-Custom-Header: deepseek"; };\nxhr.send();\n<\/script></body>`
+        "question": "At readyState 0 (UNSENT), what is TRUE?",
+        "options": [
+            "An error occurred during the request",
+            "The XHR object exists but `open()` has NOT been called yet",
+            "The request has been opened but not sent",
+            "The response body has been fully loaded"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ 0 = UNSENT — the object exists, but `open()` hasn't been called. This is the initial state.\n\n✗ 'Opened but not sent' — that's state 1 (OPENED).\n✗ 'Body loaded' — that's state 4 (DONE).\n✗ 'Error occurred' — errors do NOT change readyState; they fire events."
     },
     {
-        question: "How do you send JSON data via XMLHttpRequest?",
-        options: ["xhr.send(obj)", "xhr.send(JSON.stringify(obj)) with Content-Type header set", "xhr.post(obj)", "xhr.body = obj"],
-        correctIndex: 1,
-        justification: "XHR sends strings, not objects. Set Content-Type: application/json and call send(JSON.stringify(obj)). This is exactly what jQuery's $.ajax({data: JSON.stringify(obj)}) does internally.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst xhr = new XMLHttpRequest();\nxhr.open("POST","https://jsonplaceholder.typicode.com/posts");\nxhr.setRequestHeader("Content-Type","application/json");\nxhr.onload = () => { document.getElementById("o").textContent = "Status: " + xhr.status + "\\n" + xhr.responseText; };\nxhr.send(JSON.stringify({title:"XHR JSON POST",body:"hi",userId:1}));\n<\/script></body>`
+        "question": "After calling `xhr.open('GET', url)`, what is the readyState before `send()`?",
+        "options": [
+            "0 — UNSENT",
+            "3 — LOADING",
+            "1 — OPENED",
+            "2 — HEADERS_RECEIVED"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `open()` moves readyState to 1 (OPENED). The request is configured but not sent.\n\n✗ 0 — only before `open()`.\n✗ 2 — only after the server has responded with headers.\n✗ 3 — only while the response body is loading."
     },
     {
-        question: "How do you abort an XMLHttpRequest?",
-        options: ["xhr.stop()", "xhr.abort()", "xhr.cancel()", "xhr.kill()"],
-        correctIndex: 1,
-        justification: "xhr.abort() cancels the request. The onabort handler fires. For fetch, use AbortController. Both patterns are essential for preventing race conditions and cleaning up when a user navigates away.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><button id="s">Start</button> <button id="c">Abort</button><pre id="o"></pre><script>\nlet xhr;\ndocument.getElementById("s").onclick = () => {\n  xhr = new XMLHttpRequest();\n  xhr.open("GET","https://jsonplaceholder.typicode.com/posts");\n  xhr.onload = () => { document.getElementById("o").textContent = "Loaded: " + JSON.parse(xhr.responseText).length + " posts"; };\n  xhr.onabort = () => { document.getElementById("o").textContent = "Aborted!"; };\n  xhr.send();\n  document.getElementById("o").textContent = "Loading...";\n};\ndocument.getElementById("c").onclick = () => xhr && xhr.abort();\n<\/script></body>`
+        "question": "At readyState 2 (HEADERS_RECEIVED), what is available to your code?",
+        "options": [
+            "Only the `status` property is set; headers are not accessible",
+            "The full `responseText` is guaranteed complete",
+            "Response headers via `getResponseHeader()` / `getAllResponseHeaders()`, but the body may still be loading",
+            "Nothing yet — you must wait for state 4"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ State 2 means the server has sent status + headers. The body has not necessarily finished arriving.\n\n✗ 'Nothing yet' — headers and status are already available.\n✗ 'Full responseText guaranteed' — the body is still loading; `responseText` may be empty or partial.\n✗ 'Only status set' — headers are also available via `getResponseHeader()`."
     },
     {
-        question: "How do you set a timeout on an XMLHttpRequest?",
-        options: ["xhr.timeout = 5000 and xhr.ontimeout handler", "xhr.setTimeout(5000)", "xhr.wait(5000)", "Timeouts are automatic."],
-        correctIndex: 0,
-        justification: "xhr.timeout = ms (milliseconds) and xhr.ontimeout = handler. If the request takes longer, it is automatically aborted. fetch does not have built-in timeout — use AbortController + setTimeout.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst xhr = new XMLHttpRequest();\nxhr.open("GET","https://jsonplaceholder.typicode.com/posts");\nxhr.timeout = 100; // 100ms — likely too short\nxhr.ontimeout = () => { document.getElementById("o").textContent = "Timed out after 100ms"; };\nxhr.onload = () => { document.getElementById("o").textContent = "Loaded in time"; };\nxhr.send();\n<\/script></body>`
-    },
-
-    /* ============ FETCH API BASICS ============ */
-    {
-        question: "What does fetch() return?",
-        options: ["The response JSON directly.", "A Promise that resolves to a Response object.", "A string.", "XMLHttpRequest instance."],
-        correctIndex: 1,
-        justification: "fetch() returns Promise<Response>. The Response represents the whole HTTP response (status, headers, body stream). Use .json(), .text(), or .blob() to read the body — each returns another Promise.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(res=>{document.getElementById("o").textContent="Response type: "+res.constructor.name+"\\nStatus: "+res.status+"\\nOK: "+res.ok+"\\nContent-Type: "+res.headers.get("Content-Type");});\n<\/script></body>`
+        "question": "What does readyState 3 (LOADING) indicate?",
+        "options": [
+            "The response body is arriving — `responseText` may grow with each `onreadystatechange` firing",
+            "The request has been sent but no response has started",
+            "The connection is being established (DNS/TCP)",
+            "The response has been fully received and parsed"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ State 3 is the streaming phase — the body arrives in chunks and `responseText` accumulates. Fires multiple times.\n\n✗ 'DNS/TCP' — that's opaque to JS; readyState never reflects the underlying connection.\n✗ 'No response started' — state 3 means the response HAS started.\n✗ 'Fully received' — that's state 4."
     },
     {
-        question: "Why is response.json() asynchronous?",
-        options: ["It's a bug.", "The response body is a stream — it must be read asynchronously before parsing.", "It fetches data again.", "It only works with .json files."],
-        correctIndex: 1,
-        justification: "The body is a ReadableStream — the data arrives in chunks. .json(), .text(), and .blob() all return Promises because they read the stream. This is why you must await them.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n(async()=>{\n  const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");\n  const text = await res.text();\n  document.getElementById("o").textContent = "First 200 chars of raw body:\\n" + text.slice(0,200);\n})();\n<\/script></body>`
+        "question": "At readyState 4 (DONE), which is NOT necessarily true?",
+        "options": [
+            "The response body is fully available in `responseText`",
+            "The HTTP status code is available in `status`",
+            "`onreadystatechange` (or `onload`) has fired",
+            "The request succeeded with HTTP 200"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ DONE means the request FINISHED — not that it succeeded. A 404 or 500 also reaches state 4.\n\n✗ 'responseText available' — true; state 4 always has the full body.\n✗ 'status available' — true; `status` (e.g., 404) is set.\n✗ 'onload fired' — `onload` fires at state 4 for successful requests; `onerror` fires for network failures."
     },
     {
-        question: "Does fetch() reject when the server returns 404 or 500?",
-        options: ["Yes, always.", "No — fetch only rejects on network failures. Check response.ok manually.", "Only for 500.", "Only for 404."],
-        correctIndex: 1,
-        justification: "This is a common bug! fetch resolves for ANY HTTP response — even 4xx and 5xx. Only network errors (offline, DNS, CORS) reject. Always check `if (!res.ok) throw new Error(...)`.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/nonexistent").then(res=>{\n  document.getElementById("o").textContent = "res.ok = " + res.ok + "\\nstatus = " + res.status + "\\n\\n(no rejection! must check res.ok)";\n  if (!res.ok) throw new Error("HTTP " + res.status);\n}).catch(e=>{document.getElementById("o").textContent += "\\n\\nCaught manually: " + e.message;});\n<\/script></body>`
+        "question": "Which event on XMLHttpRequest fires EVERY time readyState changes?",
+        "options": [
+            "onprogress",
+            "onload",
+            "onstatechange",
+            "onreadystatechange"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ `onreadystatechange` fires for states 1, 2, 3, and 4 — you must inspect `xhr.readyState` inside it.\n\n✗ onload — fires ONCE at state 4 on success only.\n✗ onprogress — fires during body download (state 3), not on state transitions.\n✗ onstatechange — no such event exists."
     },
     {
-        question: "How do you POST JSON with fetch()?",
-        options: ["fetch(url, {method:'POST', body: obj})", "fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)})", "fetch.post(url, obj)", "fetch(url, 'POST', obj)"],
-        correctIndex: 1,
-        justification: "The body must be a string (or FormData/Blob). For JSON, set method:'POST', Content-Type:'application/json', and body: JSON.stringify(obj). Fetch does not auto-serialize objects.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts",{\n  method:"POST",\n  headers:{"Content-Type":"application/json"},\n  body:JSON.stringify({title:"DeepSeek",body:"fetch POST works",userId:1})\n}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="Server responded:\\n"+JSON.stringify(d,null,2);});\n<\/script></body>`
+        "question": "Which event fires ONCE when the request completes successfully, but NOT for a 404 or 500?",
+        "options": [
+            "onprogress (fires at every state)",
+            "onload (fires only when readyState is 4 AND status is 2xx)",
+            "onreadystatechange (fires even for 404)",
+            "onerror (fires for 4xx/5xx)"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `onload` fires only on HTTP success (2xx range) at state 4. For 4xx/5xx, `onload` does NOT fire — instead you must check `xhr.status` inside `onreadystatechange`.\n\n✗ onreadystatechange — fires for every state including 404 responses.\n✗ onprogress — fires during state 3 body transfer.\n✗ onerror — fires only on NETWORK errors (offline, DNS, CORS block), NOT for HTTP 4xx/5xx."
     },
     {
-        question: "How do you set custom headers in fetch?",
-        options: ["fetch(url,{header:'value'})", "fetch(url,{headers:{'Authorization':'Bearer token'}})", "fetch(url).header('X','Y')", "Not possible."],
-        correctIndex: 1,
-        justification: "Pass headers as an object in the init parameter. You can also use the Headers class. Some headers (Host, Origin) are forbidden — the browser controls them.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1",{\n  headers:{"X-Custom":"deepseek","Accept":"application/json"}\n}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="Sent custom headers.\\nTitle: "+d.title;});\n<\/script></body>`
+        "question": "You set `xhr.onload` and the server returns HTTP 404. What happens?",
+        "options": [
+            "`onerror` fires because 404 counts as an error",
+            "`onload` does NOT fire — you must check status inside `onreadystatechange`",
+            "`onload` fires but with status 0",
+            "`onload` fires — 404 is a valid HTTP response and readyState reaches 4"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `onload` fires only on 2xx. For 4xx/5xx, use `onreadystatechange` + `xhr.status` — or use `onloadend` (fires for both success and failure).\n\n✗ 'Fires for 404' — a common belief, but wrong.\n✗ 'Fires with status 0' — status 0 means the request never reached the server (network error).\n✗ 'onerror fires' — `onerror` is for network-level failures, not HTTP status codes."
     },
     {
-        question: "How do you read response headers from fetch?",
-        options: ["response.header('name')", "response.headers.get('name')", "response.name", "response['headers']"],
-        correctIndex: 1,
-        justification: "response.headers is a Headers object. .get('name') returns the value or null. Note: only CORS-safelisted response headers are readable cross-origin unless the server sends Access-Control-Expose-Headers.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>{\n  document.getElementById("o").textContent = "Content-Type: " + r.headers.get("Content-Type") + "\\nCache-Control: " + (r.headers.get("Cache-Control") || "(not exposed)");\n});\n<\/script></body>`
-    },
-
-    /* ============ FETCH — ERRORS, ABORT, TIMEOUT ============ */
-    {
-        question: "How do you add a timeout to a fetch() call?",
-        options: ["fetch(url,{timeout:5000})", "Use AbortController with setTimeout to call controller.abort().", "fetch has built-in timeout.", "Wrap in Promise.race with setTimeout"],
-        correctIndex: 1,
-        justification: "fetch has no timeout option. Create an AbortController, pass its signal to fetch, and schedule controller.abort() with setTimeout. The fetch promise rejects with AbortError.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst ctrl = new AbortController();\nconst timer = setTimeout(() => ctrl.abort(), 50);\nfetch("https://jsonplaceholder.typicode.com/posts",{signal:ctrl.signal}).then(r=>r.json()).then(d=>{clearTimeout(timer);document.getElementById("o").textContent="Loaded "+d.length+" posts";}).catch(e=>{document.getElementById("o").textContent="Cancelled by timeout: "+e.name;});\n<\/script></body>`
+        "question": "If you abort an XMLHttpRequest with `xhr.abort()`, what readyState ends up showing?",
+        "options": [
+            "1 — OPENED (returns to initial state)",
+            "0 — UNSENT",
+            "2 — HEADERS_RECEIVED (whatever was last reached)",
+            "4 — DONE (state stays at 4 after abort, but `status` is 0 and `onabort` fires)"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ After `abort()`, readyState becomes 4 (DONE), `status` is 0, `responseText` is empty, and `onabort` fires.\n\n✗ 1 — `abort()` doesn't rewind to OPENED.\n✗ 2 — the state doesn't freeze mid-flight.\n✗ 0 — the XHR object isn't reset to UNSENT."
     },
     {
-        question: "What error name does fetch throw when you call abort()?",
-        options: ["CancelError", "AbortError", "TimeoutError", "NetworkError"],
-        correctIndex: 1,
-        justification: "The rejection is a DOMException with name 'AbortError'. Check e.name === 'AbortError' to distinguish intentional cancellation from real errors.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst ctrl = new AbortController();\nfetch("https://jsonplaceholder.typicode.com/posts",{signal:ctrl.signal}).catch(e=>{document.getElementById("o").textContent="Error name: "+e.name+"\\nMessage: "+e.message;});\nctrl.abort();\n<\/script></body>`
+        "question": "Which call order is REQUIRED for a basic XMLHttpRequest?",
+        "options": [
+            "new XMLHttpRequest() → send() → open()",
+            "send() → open() → onload",
+            "open() → setRequestHeader() (if needed) → send() → wait for response",
+            "open() → send() → setRequestHeader()"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `open()` must come before `send()`. Headers must be set AFTER `open()` but BEFORE `send()`.\n\n✗ 'send → open' — `send()` throws if `open()` hasn't been called first.\n✗ 'send → open' (reordered) — same problem; send comes last.\n✗ 'send → setRequestHeader' — throws because headers must be set before send."
     },
     {
-        question: "How do you retry a failed fetch with exponential backoff?",
-        options: ["Call fetch in a loop.", "Wrap fetch in an async function with retry count, catching errors and waiting 2^n * base ms before retrying.", "Use fetch(url,{retry:3}).", "fetch auto-retries."],
-        correctIndex: 1,
-        justification: "fetch does not retry. Write a helper: loop N times, try fetch, on failure await new Promise(r => setTimeout(r, 2^attempt * 500)), then throw after all attempts fail. Add jitter to prevent thundering herd.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst wait = ms => new Promise(r => setTimeout(r, ms));\nasync function fetchRetry(url, attempts=3){\n  for (let i=0; i<attempts; i++){\n    try {\n      const r = await fetch(url);\n      if (!r.ok) throw new Error("HTTP " + r.status);\n      document.getElementById("o").textContent += "Attempt " + (i+1) + ": success\\n";\n      return await r.json();\n    } catch (e) {\n      document.getElementById("o").textContent += "Attempt " + (i+1) + ": failed (" + e.message + ")\\n";\n      if (i === attempts-1) throw e;\n      await wait(Math.pow(2, i) * 300);\n    }\n  }\n}\nfetchRetry("https://jsonplaceholder.typicode.com/posts/1", 3).then(d=>{document.getElementById("o").textContent += "\\nGot: " + d.title;}).catch(e=>{document.getElementById("o").textContent += "\\nFinal: " + e.message;});\n<\/script></body>`
+        "question": "What is the difference between `xhr.responseText` and `xhr.response`?",
+        "options": [
+            "`responseText` is always a string; `response` returns the parsed value according to `responseType`",
+            "They are identical in all cases",
+            "`responseText` works only for XML responses",
+            "`response` is always a string; `responseText` can be a Blob"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `responseText` is always the raw string. `response` respects `responseType` — `'json'` returns a parsed object, `'arraybuffer'` returns an ArrayBuffer, `'blob'` returns a Blob.\n\n✗ 'Identical' — differ whenever responseType is not '' or 'text'.\n✗ 'Reversed' — `responseText` is the string one.\n✗ 'Only XML' — `responseText` works for any text-based response."
     },
     {
-        question: "What is a network error versus an HTTP error?",
-        options: ["They are the same.", "Network error = no response (offline, DNS, CORS). HTTP error = response arrived but with 4xx/5xx status. fetch rejects only on network errors.", "HTTP errors reject fetch.", "Network errors are 500."],
-        correctIndex: 1,
-        justification: "Network errors reject the fetch promise. HTTP error statuses (4xx/5xx) resolve normally — you must check response.ok. Distinguish with try/catch (network) and if (!res.ok) (HTTP).",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/nonexistent").then(res=>{\n  document.getElementById("o").textContent = "HTTP error — resolved! status=" + res.status + ", ok=" + res.ok;\n  if (!res.ok) throw new Error("HTTP " + res.status);\n}).catch(e=>{document.getElementById("o").textContent += "\\nThrown manually: " + e.message;});\n<\/script></body>`
-    },
-
-    /* ============ CORS ============ */
-    {
-        question: "What is CORS?",
-        options: ["A caching mechanism.", "Cross-Origin Resource Sharing — a browser mechanism that allows servers to authorize cross-origin requests via HTTP headers.", "A CSS framework.", "A type of cookie."],
-        correctIndex: 1,
-        justification: "CORS is enforced by the browser. When you fetch a different origin, the server must respond with Access-Control-Allow-Origin (and related) headers. Without them, the browser blocks reading the response.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Testing cross-origin fetch...</pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="SUCCESS — server sent Access-Control-Allow-Origin: *\\n\\nTitle: "+d.title;}).catch(e=>{document.getElementById("o").textContent="CORS blocked: "+e.message;});\n<\/script></body>`
+        "question": "You set `xhr.responseType = 'json'` and call `xhr.send()`. How do you read the parsed data?",
+        "options": [
+            "`xhr.json()`",
+            "`xhr.responseText` — the JSON is automatically in text form",
+            "`xhr.response` — the parsed JSON object",
+            "`JSON.parse(xhr.responseText)`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ With `responseType = 'json'`, `xhr.response` is the parsed object. Calling `JSON.parse(xhr.responseText)` would fail (responseText is empty in json mode).\n\n✗ 'responseText' — empty when responseType is 'json'.\n✗ 'JSON.parse(responseText)' — double-parsing throws.\n✗ 'xhr.json()' — no such method on XHR (that's fetch)."
     },
     {
-        question: "Which header does the server send to allow cross-origin access?",
-        options: ["X-Allowed", "Access-Control-Allow-Origin", "Allow-Cross-Domain", "Cors-Enabled"],
-        correctIndex: 1,
-        justification: "Access-Control-Allow-Origin: * (any origin) or a specific origin. Related headers: Access-Control-Allow-Methods, Access-Control-Allow-Headers, Access-Control-Allow-Credentials.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// You can't read ACAO from cross-origin JS, but you CAN see the request succeeds:\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="Cross-origin fetch succeeded.\\nServer sent Access-Control-Allow-Origin: *\\n\\nTitle: " + d.title;});\n<\/script></body>`
+        "question": "How do you read a specific response header after the request completes?",
+        "options": [
+            "`xhr.header('Content-Type')`",
+            "`xhr.responseHeaders['Content-Type']`",
+            "`xhr.getResponseHeader('Content-Type')`",
+            "`xhr.headers.get('Content-Type')`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `getResponseHeader(name)` returns the value or null. Also `getAllResponseHeaders()` for the raw string of all headers.\n\n✗ `.headers.get(...)` — that's fetch's API, not XHR's.\n✗ `.responseHeaders[...]` — no such property.\n✗ `.header(...)` — not a method on XHR."
     },
     {
-        question: "What is a CORS preflight request?",
-        options: ["An OPTIONS request the browser sends automatically before 'complex' cross-origin requests.", "A form submission.", "A cache check.", "A DNS lookup."],
-        correctIndex: 0,
-        justification: "Preflight is an OPTIONS request that asks the server if the real request is allowed. Triggered by: non-simple methods (PUT/PATCH/DELETE), custom headers, or Content-Type other than form/urlencoded/multipart/text-plain.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// This triggers a preflight — custom X-Custom header + PATCH method\nfetch("https://jsonplaceholder.typicode.com/posts/1",{method:"PATCH",headers:{"Content-Type":"application/json","X-Custom":"demo"},body:JSON.stringify({title:"hi"})}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="Preflight succeeded, then PATCH ran.\\nResult: " + JSON.stringify(d).slice(0,100);}).catch(e=>{document.getElementById("o").textContent="Preflight failed: " + e.message;});\n<\/script></body>`
+        "question": "What does `xhr.upload.onprogress` track?",
+        "options": [
+            "The upload progress — how much of the request body has been sent to the server",
+            "Both upload AND download progress combined",
+            "The response download progress",
+            "Neither — onprogress only fires on the XHR object"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `xhr.upload.onprogress` fires while the request body is being sent to the server — useful for file uploads. `xhr.onprogress` tracks the response download.\n\n✗ 'Download progress' — that's `xhr.onprogress` (not `.upload.`).\n✗ 'Both' — they're separate.\n✗ 'Neither' — the upload object is a real, distinct event target."
     },
     {
-        question: "How do you send cookies with a cross-origin fetch?",
-        options: ["Automatic.", "Pass credentials: 'include' and the server must respond with Access-Control-Allow-Credentials: true and a specific (non-*) origin.", "Cookies cannot be sent.", "Use document.cookie manually."],
-        correctIndex: 1,
-        justification: "By default, cross-origin fetch omits cookies. Add credentials: 'include' — but the server MUST send Access-Control-Allow-Credentials: true AND Access-Control-Allow-Origin with a specific origin (not *).",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// Same-origin fetch sends cookies by default. Cross-origin needs credentials:'include'.\ndocument.getElementById("o").textContent = "Patterns:\\n\\nfetch(url, {credentials:'omit'})      // default — no cookies\\nfetch(url, {credentials:'same-origin'})  // cookies on same origin\\nfetch(url, {credentials:'include'})  // cookies on cross-origin too\\n\\nServer must reply:\\nAccess-Control-Allow-Credentials: true\\nAccess-Control-Allow-Origin: https://your-site.com  (NOT *)";\n<\/script></body>`
+        "question": "What is `xhr.withCredentials` for?",
+        "options": [
+            "It disables HTTPS verification",
+            "It tells the browser to send cookies and HTTP auth headers on CROSS-ORIGIN requests",
+            "It enables HTTP authentication popups",
+            "It enables file uploads"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ By default, cross-origin XHR omits cookies. `withCredentials = true` includes them — and the server must respond with `Access-Control-Allow-Credentials: true` and a specific (non-*) origin.\n\n✗ 'Auth popups' — those are `401 + WWW-Authenticate` browser behaviour, unrelated.\n✗ 'File uploads' — that's FormData.\n✗ 'Disables HTTPS' — impossible; HTTPS is set by the URL."
     },
     {
-        question: "Why does Postman often succeed where fetch fails with a CORS error?",
-        options: ["Postman is faster.", "Postman is not a browser and is not subject to CORS. The browser enforces CORS; Postman/curl do not.", "Postman proxies requests.", "Postman uses a different HTTP version."],
-        correctIndex: 1,
-        justification: "CORS is a BROWSER security feature. Postman, curl, and Node.js don't enforce it. If your fetch fails but Postman works, the server is not sending CORS headers — the API owner needs to fix it.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "Rule of thumb:\\n\\n• Postman works + fetch fails = server missing CORS headers\\n• Both fail = server down or wrong URL\\n• Both succeed = all good\\n\\nCORS is browser-only. It is not the server blocking you — it is YOUR browser.";\n<\/script></body>`
-    },
-
-    /* ============ FETCH + ASYNC/AWAIT ============ */
-    {
-        question: "What is the cleanest way to handle errors in async/await fetch?",
-        options: ["Try/catch around awaited calls, plus check response.ok.", ".then().catch() only.", "Ignore errors.", "Use process.on('error')."],
-        correctIndex: 0,
-        justification: "try/catch handles network errors (rejections). But 4xx/5xx still need `if (!res.ok) throw new Error(...)` inside the try. Both layers are needed for robust error handling.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n(async()=>{\n  try {\n    const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");\n    if (!res.ok) throw new Error("HTTP " + res.status);\n    const data = await res.json();\n    document.getElementById("o").textContent = "Success: " + data.title;\n  } catch (e) {\n    document.getElementById("o").textContent = "Error: " + e.message;\n  } finally {\n    document.getElementById("o").textContent += "\\nDone (always runs)";\n  }\n})();\n<\/script></body>`
+        "question": "You set `xhr.timeout = 1000` and the server takes 3 seconds. What happens?",
+        "options": [
+            "The request keeps running until it completes; `timeout` is a soft suggestion",
+            "The request retries automatically 3 times",
+            "`ontimeout` fires at 1 second, the request is aborted, `status` is 0, and readyState becomes 4",
+            "`onerror` fires with status 408"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `timeout` is a hard cutoff — the request is aborted and `ontimeout` fires. Status is 0 because no response was received.\n\n✗ 'Soft suggestion' — it's enforced.\n✗ 'onerror with 408' — 408 is a server-side timeout status; XHR timeouts abort client-side.\n✗ 'Retries automatically' — no auto-retry; you must implement it."
     },
     {
-        question: "How do you fetch multiple URLs in parallel and wait for all?",
-        options: ["await sequentially in a loop.", "await Promise.all([fetch(a), fetch(b), fetch(c)]) — resolves when all succeed, rejects if any fails.", "Use setInterval.", "Not possible."],
-        correctIndex: 1,
-        justification: "Promise.all starts all requests simultaneously (much faster than sequential) and resolves with an array of results. If any one rejects, the whole Promise.all rejects. Use Promise.allSettled to get all results regardless.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Fetching 3 in parallel...</pre><script>\n(async()=>{\n  const t0 = performance.now();\n  const [a,b,c] = await Promise.all([\n    fetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()),\n    fetch("https://jsonplaceholder.typicode.com/posts/2").then(r=>r.json()),\n    fetch("https://jsonplaceholder.typicode.com/posts/3").then(r=>r.json())\n  ]);\n  const ms = Math.round(performance.now()-t0);\n  document.getElementById("o").textContent = "Parallel fetch done in " + ms + "ms\\n\\nTitles:\\n1. " + a.title + "\\n2. " + b.title + "\\n3. " + c.title;\n})();\n<\/script></body>`
+        "question": "What does `xhr.getAllResponseHeaders()` return, and what's a common gotcha?",
+        "options": [
+            "A Map object; the gotcha is that it must be created before the request starts",
+            "A string of headers separated by `\\r\\n`; the gotcha is that some headers are hidden cross-origin unless the server opts in via `Access-Control-Expose-Headers`",
+            "An object with header names as keys; the gotcha is that values are always lowercase",
+            "A JSON string; the gotcha is that you must call `JSON.parse()` on it"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ It returns a raw string (e.g., 'Content-Type: application/json\\r\\nX-Custom: foo'). Cross-origin, only safelisted headers are exposed unless the server sends `Access-Control-Expose-Headers`.\n\n✗ 'Object with lowercase keys' — that's fetch's Headers, not XHR.\n✗ 'Map object' — it's a string.\n✗ 'JSON string' — it's not JSON-formatted."
     },
     {
-        question: "How do you cancel an in-flight fetch()?",
-        options: ["fetch(url,{cancel:true})", "Create an AbortController, pass its signal to fetch, call controller.abort().", "fetch.cancel()", "Not possible."],
-        correctIndex: 1,
-        justification: "AbortController is the modern way. const ctrl = new AbortController(); fetch(url, {signal: ctrl.signal}); ctrl.abort(). The fetch rejects with AbortError. Essential for cancel-on-navigate and cancel-previous-search.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><button id="s">Search</button> <button id="c">Cancel</button><pre id="o"></pre><script>\nlet ctrl;\ndocument.getElementById("s").onclick = async () => {\n  ctrl = new AbortController();\n  document.getElementById("o").textContent = "Searching...\\n";\n  try {\n    const r = await fetch("https://jsonplaceholder.typicode.com/posts",{signal:ctrl.signal});\n    const d = await r.json();\n    document.getElementById("o").textContent = "Loaded " + d.length + " posts";\n  } catch(e) { document.getElementById("o").textContent += "Cancelled: " + e.name; }\n};\ndocument.getElementById("c").onclick = () => ctrl && ctrl.abort();\n<\/script></body>`
-    },
-
-    /* ============ SENDING DATA ============ */
-    {
-        question: "How do you send form data via fetch?",
-        options: ["Just pass the <form> element.", "Create a FormData from the form and pass it as the body — do NOT set Content-Type (browser handles boundary).", "Convert to JSON.", "Only via POST."],
-        correctIndex: 1,
-        justification: "new FormData(form) grabs all form fields. Pass it as body — the browser sets multipart/form-data with the correct boundary. Never set Content-Type manually when using FormData.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><form id="f"><input name="name" placeholder="Your name" value="DeepSeek"><input name="email" placeholder="Email" value="hi@example.com"></form><button id="b">Submit</button><pre id="o"></pre><script>\ndocument.getElementById("b").onclick = async () => {\n  const fd = new FormData(document.getElementById("f"));\n  // Show what would be sent\n  const entries = [...fd.entries()].map(([k,v]) => k + ": " + v);\n  document.getElementById("o").textContent = "FormData prepared:\\n" + entries.join("\\n") + "\\n\\n(In a real call: fetch(url, {method:'POST', body: fd}))";\n};\n<\/script></body>`
+        "question": "Which XHR event fires LAST for a request, regardless of success or failure?",
+        "options": [
+            "onloadend",
+            "onprogress",
+            "onreadystatechange",
+            "onload"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `onloadend` fires after `onload`, `onerror`, or `onabort` — the universal 'this is finished' hook.\n\n✗ onreadystatechange — fires multiple times, the last at state 4, before onloadend.\n✗ onload — fires on success only; skipped for errors/aborts.\n✗ onprogress — fires during download (state 3), before completion."
     },
     {
-        question: "How do you send a file upload via fetch?",
-        options: ["fetch(url,{body:file})", "Wrap the file in FormData and pass it as body: fetch(url,{method:'POST', body: formData})", "Encode as base64 always.", "Not possible."],
-        correctIndex: 1,
-        justification: "Files must go in FormData. formData.append('file', fileInput.files[0]). Then POST with body: formData. Do NOT set Content-Type — the browser adds the multipart boundary.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><input type="file" id="f"><button id="b">Upload</button><pre id="o"></pre><script>\ndocument.getElementById("b").onclick = () => {\n  const file = document.getElementById("f").files[0];\n  if (!file) { document.getElementById("o").textContent = "Choose a file first"; return; }\n  const fd = new FormData();\n  fd.append("file", file);\n  document.getElementById("o").textContent = "Ready to POST:\\n  FormData with file: " + file.name + " (" + file.size + " bytes)\\n\\nPattern:\\n  fetch(url, {method:'POST', body: fd})";\n};\n<\/script></body>`
+        "question": "Which sequence correctly illustrates `onreadystatechange` firing for a successful GET?",
+        "options": [
+            "Twice: at readyStates 2 and 4",
+            "Four times: at readyStates 1, 2, 3, and 4",
+            "Once, at readyState 4 only",
+            "Five times: at 0, 1, 2, 3, and 4"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `onreadystatechange` fires for transitions to 1, 2, 3, and 4 — that's four times total for a full request (state 0 is skipped because it's the starting state, before any change).\n\n✗ 'Once at 4' — it fires at every state change.\n✗ 'Twice' — misses states 1 and 3.\n✗ 'Five times including 0' — state 0 is the initial state; no event fires for 'staying at' 0."
     },
     {
-        question: "How do you upload files with progress tracking?",
-        options: ["fetch has a progress event.", "Use XMLHttpRequest — fetch does not expose upload progress in most browsers.", "Use FormData hooks.", "Not possible."],
-        correctIndex: 1,
-        justification: "fetch has no upload progress event (only download streaming). XHR has xhr.upload.onprogress. Many libraries (axios) fall back to XHR for this reason. It's a known fetch limitation.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Choose a file to simulate upload progress:</pre><input type="file" id="f"><script>\ndocument.getElementById("f").onchange = (e) => {\n  const file = e.target.files[0];\n  if (!file) return;\n  let p = 0;\n  const timer = setInterval(() => {\n    p += 10;\n    document.getElementById("o").textContent = "Uploading " + file.name + ": " + p + "%";\n    if (p >= 100) { clearInterval(timer); document.getElementById("o").textContent += "\\n\\nDone! (in real code, listen to xhr.upload.onprogress)"; }\n  }, 150);\n};\n<\/script></body>`
+        "question": "Which HTTP method is idempotent and safe, and what does that mean?",
+        "options": [
+            "PUT — safe because it never creates anything",
+            "GET — repeating the same request produces the same result and no side effects",
+            "POST — repeats are safe because the server ignores duplicates",
+            "DELETE — safe because it can be undone"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ GET is safe (no side effects) and idempotent (repeats produce the same state).\n\n✗ POST — neither safe nor idempotent; each call can create a new row.\n✗ PUT — idempotent (repeats same result), but NOT safe (it mutates state).\n✗ DELETE — idempotent (delete-then-delete leaves nothing), but NOT safe."
     },
     {
-        question: "How do you add URL query parameters safely?",
-        options: ["String concatenation manually.", "Use URLSearchParams or URL: const u = new URL(url); u.searchParams.set('q','x').", "Use encodeURIComponent only.", "Query params are automatic."],
-        correctIndex: 1,
-        justification: "URLSearchParams handles encoding properly. new URLSearchParams({q:'hi there', page:2}).toString() → 'q=hi+there&page=2'. Combine with URL to modify existing query strings safely.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst params = new URLSearchParams({q:"hello world", page:2, sort:"asc"});\nconst url = new URL("https://api.example.com/search");\nurl.search = params;\ndocument.getElementById("o").textContent = "URL: " + url.toString() + "\\n\\nEncoding handled automatically:\\n  spaces → +\\n  special chars → %xx";\n<\/script></body>`
-    },
-
-    /* ============ JQUERY BRIDGE ============ */
-    {
-        question: "How does jQuery's $.getJSON(url) map to native fetch?",
-        options: ["$.getJSON === fetch", "fetch(url).then(r => r.json()) — jQuery auto-parses JSON, so must call .json() with fetch.", "Both return XHR objects.", "$.getJSON uses WebSocket."],
-        correctIndex: 1,
-        justification: "$.getJSON(url, cb) fetches and parses JSON in one call. Native equivalent: fetch(url).then(r => r.json()).then(cb). jQuery wraps XMLHttpRequest, not fetch, but the result is the same.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// jQuery: $.getJSON(url).done(d => ...)\n// fetch:\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="fetch equivalent of $.getJSON:\\nTitle: " + d.title;});\n<\/script></body>`
+        "question": "Why is POST considered NOT idempotent?",
+        "options": [
+            "Because it always returns an error on retry",
+            "Because it uses HTTPS only",
+            "Because it can't be cached",
+            "Because each call can create a new resource, so retrying a failed POST may create duplicates"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ POST creates state — retrying a timed-out POST might create two records. That's why payments use idempotency keys.\n\n✗ 'Can't be cached' — unrelated; GET is cached too.\n✗ 'Always error' — no auto-error on retry; only data duplication.\n✗ 'HTTPS only' — protocol is orthogonal to idempotency."
     },
     {
-        question: "How does $.ajax({type:'POST', data: obj}) map to fetch?",
-        options: ["fetch(url,{method:'POST', data: obj})", "fetch(url,{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)})", "Both auto-serialize.", "Not equivalent."],
-        correctIndex: 1,
-        justification: "$.ajax with contentType:'application/json' auto-stringifies with JSON.stringify. fetch requires you to stringify AND set Content-Type manually. jQuery does more magic; fetch is lower-level.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts",{\n  method:"POST",\n  headers:{"Content-Type":"application/json"},\n  body:JSON.stringify({title:"hi",body:"fetch version of $.ajax POST",userId:1})\n}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="fetch equivalent of $.ajax POST:\\n" + JSON.stringify(d,null,2);});\n<\/script></body>`
+        "question": "What does HTTP status 201 Created indicate, and what should typically accompany it?",
+        "options": [
+            "The resource was created — with a `Location` header pointing to the new resource's URL",
+            "A duplicate was detected and the request was rejected",
+            "The request body was received but processing hasn't started",
+            "The server has cached the request for later execution"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ 201 means a new resource exists. The `Location` header should be sent so the client knows where it lives.\n\n✗ 'Body received, not processed' — that's 102 Processing or 202 Accepted.\n✗ 'Duplicate rejected' — that's 409 Conflict.\n✗ 'Cached for later' — not a standard status meaning."
     },
     {
-        question: "How does $.ajax's 'error' callback map to fetch?",
-        options: ["fetch has an error callback.", "fetch rejects only on network errors — you must check response.ok and throw manually for HTTP errors.", "Use fetch.onerror.", "Not possible."],
-        correctIndex: 1,
-        justification: "$.ajax's error fires for both network AND HTTP errors (4xx/5xx). fetch only rejects on network errors — the HTTP status handling is YOUR job. This is the biggest behavioral difference.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/nonexistent").then(res=>{\n  document.getElementById("o").textContent = "jQuery would fire error here. fetch resolved!\\nstatus=" + res.status + ", ok=" + res.ok + "\\n\\nNow we must throw manually:";\n  if (!res.ok) throw new Error("HTTP " + res.status);\n}).catch(e=>{document.getElementById("o").textContent += "\\nCaught: " + e.message;});\n<\/script></body>`
+        "question": "A request returns HTTP 401. What does this mean, and how is it different from 403?",
+        "options": [
+            "401 = resource moved; 403 = resource deleted",
+            "401 and 403 are synonyms in HTTP/2",
+            "401 = server misconfigured; 403 = your request is malformed",
+            "401 = authentication required or failed; 403 = authenticated but not authorized to access this resource"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ 401 = 'we don't know who you are' (log in). 403 = 'we know who you are, but you can't access this' (permissions).\n\n✗ 'Server misconfigured vs malformed' — that's not what either means.\n✗ 'Moved / deleted' — that's 301/308 and 410.\n✗ 'Synonyms' — distinct codes, different semantics."
     },
     {
-        question: "How does $.ajax's dataType:'json' map to fetch?",
-        options: ["{dataType:'json'}", "Call .json() on the response.", "Both auto-parse.", "Use r.text() then JSON.parse."],
-        correctIndex: 1,
-        justification: "jQuery's dataType:'json' auto-parses. With fetch, call await res.json() (or res.text() then JSON.parse). fetch does not auto-parse — this is a common gotcha when migrating from jQuery.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1").then(r=>r.json()).then(d=>{document.getElementById("o").textContent="jQuery dataType:'json' auto-parses.\\nfetch requires explicit .json():\\n\\nTitle: " + d.title;});\n<\/script></body>`
-    },
-
-    /* ============ JSON ============ */
-    {
-        question: "What is the difference between JSON.stringify and JSON.parse?",
-        options: ["They are the same.", "stringify converts object → JSON string; parse converts JSON string → object.", "parse converts to a string.", "stringify is deprecated."],
-        correctIndex: 0,
-        justification: "stringify: {a:1} → '{\"a\":1}'. parse: '{\"a\":1}' → {a:1}. Both throw on invalid input (parse) or ignore functions/cycles (stringify). Use them together to safely send/receive JSON.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst obj = {name:"DeepSeek", score:100};\nconst str = JSON.stringify(obj);\nconst back = JSON.parse(str);\ndocument.getElementById("o").textContent = "stringify: " + str + "\\nparse: name=" + back.name + ", score=" + back.score;\n<\/script></body>`
+        "question": "What does HTTP 204 No Content tell you?",
+        "options": [
+            "The request was redirected",
+            "The server is offline and can't respond",
+            "The response body is cached but hidden",
+            "The response has no body — commonly returned for successful DELETE or PATCH requests"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ 204 = success with no body. Standard for DELETE, sometimes for PUT/PATCH, and for HEAD requests.\n\n✗ 'Server offline' — that's a network error, not a status code.\n✗ 'Cached but hidden' — caching semantics live in headers, not status.\n✗ 'Redirected' — that's 3xx."
     },
     {
-        question: "Why is JSON the most common AJAX format today over XML?",
-        options: ["JSON is older.", "JSON is lighter, natively parseable in JS, and easier to read than XML.", "XML is deprecated by HTTP.", "They are the same."],
-        correctIndex: 1,
-        justification: "JSON is more compact than XML (no closing tags), parses natively via JSON.parse (no DOM parsing), and maps directly to JS objects. XML is still used in SOAP and some enterprise APIs.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "Same data, two formats:\\n\\nXML:\\n<user>\\n  <name>DeepSeek</name>\\n  <score>100</score>\\n</user>\\n\\nJSON:\\n{\"name\":\"DeepSeek\",\"score\":100}\\n\\nJSON is ~50% smaller and parses with one call.";\n<\/script></body>`
+        "question": "You send a JSON payload with an invalid field type to a REST API. Which status is most appropriate?",
+        "options": [
+            "500 Internal Server Error — the server failed",
+            "503 Service Unavailable — the server couldn't process it",
+            "422 Unprocessable Entity — the syntax is valid but semantically invalid",
+            "401 Unauthorized — the request was not authenticated"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ 422 signals 'the body parsed fine, but the content is logically wrong' — the canonical response for validation failures in REST APIs.\n\n✗ 401 — authentication, not validation.\n✗ 503 — the server is down, not the request's fault.\n✗ 500 — internal failure; a client-fixable validation error isn't the server's fault."
     },
     {
-        question: "How do you send JSON via jQuery's $.ajax?",
-        options: ["data: obj", "data: JSON.stringify(obj), contentType: 'application/json'", "json: obj", "data: {json: obj}"],
-        correctIndex: 1,
-        justification: "jQuery does not auto-stringify objects (it form-encodes them). For JSON you must JSON.stringify AND set contentType: 'application/json'. This trips up people new to jQuery.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "jQuery $.ajax JSON POST (equivalent to fetch):\\n\\n$.ajax({\\n  url: '/api',\\n  type: 'POST',\\n  contentType: 'application/json',\\n  data: JSON.stringify({a:1}),\\n  dataType: 'json'\\n})\\n\\nfetch('/api', {\\n  method: 'POST',\\n  headers: {'Content-Type': 'application/json'},\\n  body: JSON.stringify({a:1})\\n}).then(r => r.json())";\n<\/script></body>`
-    },
-
-    /* ============ POLLING, SSE, WEBSOCKET ============ */
-    {
-        question: "What is polling in the context of AJAX?",
-        options: ["Sending the same request repeatedly.", "Repeatedly calling the server at fixed intervals to check for updates.", "Caching.", "A type of HTTP method."],
-        correctIndex: 1,
-        justification: "Polling calls the API on a timer (e.g., every 5s). Simple but wastes bandwidth — most requests return no changes. Use it when you need near-real-time but cannot use WebSocket/SSE.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nlet n = 0;\nconst id = setInterval(()=>{\n  n++;\n  document.getElementById("o").textContent += "Poll " + n + ": " + new Date().toLocaleTimeString() + "\\n";\n  if (n >= 3) { clearInterval(id); document.getElementById("o").textContent += "\\nStopped after 3 polls"; }\n}, 1000);\n<\/script></body>`
+        "question": "What is HTTP 429 Too Many Requests, and what header should the server include?",
+        "options": [
+            "Rate limit exceeded; include `Retry-After` with seconds (or a date) before the client may retry",
+            "Permanent redirect; include `Cache-Control: no-store`",
+            "Not Found; include `Location`",
+            "Server crashed; include `Retry-After: 0`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ 429 = rate-limited. `Retry-After` tells the client how long to wait — needed for correct exponential backoff.\n\n✗ 'Server crashed' — that's 500/503.\n✗ 'Not Found' — 404.\n✗ 'Permanent redirect' — 301/308."
     },
     {
-        question: "What is Server-Sent Events (SSE)?",
-        options: ["A browser API for receiving a one-way stream of events from the server over HTTP.", "A form encoding.", "A CSS media type.", "A WebSocket replacement."],
-        correctIndex: 0,
-        justification: "SSE (EventSource) is a one-way (server → client) stream over HTTP. Great for live feeds, notifications, stock tickers. Simpler than WebSocket for one-way data. Content-Type: text/event-stream.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">SSE pattern (server pushes data):</pre><script>\ndocument.getElementById("o").textContent += "\\n\\nconst es = new EventSource('/stream');\\nes.onmessage = e => console.log(e.data);\\nes.onerror = () => es.close();\\n\\n• Auto-reconnects on disconnect\\n• Works over plain HTTP (no upgrade)\\n• One-way: server → client only";\n<\/script></body>`
+        "question": "Which status code pair is often confused, and what's the actual difference?",
+        "options": [
+            "200 OK vs 204 No Content — 200 has a body, 204 doesn't (but both are success)",
+            "All of the above pairs are frequently confused",
+            "400 Bad Request vs 500 Internal Server Error — 400 means you sent bad data, 500 means the server blew up",
+            "301 Moved Permanently vs 302 Found — 301 is permanent (cacheable), 302 is temporary"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ All three pairs are classic confusion points. Picking 'all of the above' acknowledges that status codes trip people up in multiple ways.\n\n✗ 200 vs 204 — genuinely confusing but not the only one.\n✗ 400 vs 500 — real distinction but not the only one.\n✗ 301 vs 302 — real distinction but not the only one."
     },
     {
-        question: "When should you use WebSocket instead of AJAX?",
-        options: ["Never.", "When you need real-time two-way communication: chat, live collaboration, multiplayer games.", "For static sites.", "Only with jQuery."],
-        correctIndex: 1,
-        justification: "WebSocket is a persistent two-way channel — both client and server can send anytime. AJAX is request/response. Choose WebSocket when messages are frequent, small, and bidirectional.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "WebSocket vs AJAX:\\n\\nAJAX/fetch:\\n  • Request/response\\n  • New connection per request (or pooled)\\n  • Good for CRUD, forms, one-time fetches\\n\\nWebSocket:\\n  • Persistent connection\\n  • Bidirectional\\n  • Good for chat, live cursors, games, collaboration";\n<\/script></body>`
-    },
-
-    /* ============ CACHING ============ */
-    {
-        question: "What does the Cache-Control: no-cache response header mean?",
-        options: ["The browser never stores the response.", "The browser must revalidate with the server before using the cached copy.", "The browser caches for one hour.", "Disables HTTPS."],
-        correctIndex: 1,
-        justification: "no-cache means 'revalidate before use'. The browser CAN store it but must confirm with the server (via ETag / Last-Modified). no-store means 'never store'. max-age=3600 caches for an hour without asking.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "Common Cache-Control values:\\n\\nno-store          Never store\\nno-cache          Store but revalidate each time\\nmax-age=0         Same as no-cache, effectively\\nmax-age=3600      Cache for 1 hour\\npublic             Shared caches (CDN) may store\\nprivate            Only the browser may store";\n<\/script></body>`
+        "question": "You send `Content-Type: application/x-www-form-urlencoded`. What does the body look like?",
+        "options": [
+            "name: A\\r\\nage: 30",
+            "name=A&age=30 — key=value pairs joined with & and percent-encoded",
+            "{\"name\":\"A\",\"age\":30}",
+            "Multipart with a boundary"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ URL-encoded form: `key1=value1&key2=value2`, with special characters percent-encoded (spaces → + or %20).\n\n✗ JSON-shaped — that's `application/json`.\n✗ Header-shaped — not a valid body format.\n✗ Multipart — that has boundaries and is a different Content-Type."
     },
     {
-        question: "How do you bypass the browser cache in a fetch request?",
-        options: ["fetch has no cache control.", "Pass cache: 'no-store' or 'reload' in the fetch init, or append a cache-busting query param.", "Use GET only.", "Caching is bypassed by default."],
-        correctIndex: 1,
-        justification: "cache: 'no-store' means 'don't read from cache, don't write'. cache: 'reload' means 'bypass cache, but store the fresh response'. Appending ?_t=Date.now() also works but pollutes URLs.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/posts/1",{cache:"no-store"}).then(r=>r.json()).then(d=>{document.getElementById("o").textContent="Fetched with cache:'no-store'.\\nTitle: " + d.title + "\\n\\nValues: 'default', 'no-store', 'reload', 'no-cache', 'force-cache', 'only-if-cached'";});\n<\/script></body>`
-    },
-
-    /* ============ INTERCEPTORS & AXIOS PATTERN ============ */
-    {
-        question: "What is an axios interceptor in simple terms?",
-        options: ["A type of HTTP header.", "Middleware that runs before every request or after every response — used for auth tokens, logging, error handling.", "A caching layer.", "A CORS header."],
-        correctIndex: 1,
-        justification: "Interceptors wrap the fetch/axios call so you can inject auth headers, show/hide spinners, refresh tokens, or normalize errors centrally. In native fetch, you'd create a wrapper function.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\n// Simple fetch wrapper — axios interceptor pattern in native JS\nasync function apiFetch(url, options={}) {\n  options.headers = {...options.headers, "X-Auth": "token-123", "X-Request-ID": Date.now()};\n  const res = await fetch(url, options);\n  if (!res.ok) throw new Error("API error " + res.status);\n  return res.json();\n}\napiFetch("https://jsonplaceholder.typicode.com/posts/1").then(d=>{document.getElementById("o").textContent="Interceptor-injected headers sent.\\nTitle: " + d.title;});\n<\/script></body>`
+        "question": "What's the practical difference between sending JSON and URL-encoded form data?",
+        "options": [
+            "URL-encoded can represent nested data; JSON cannot",
+            "JSON can represent nested objects/arrays; URL-encoded is flat key-value only",
+            "JSON is only for GET requests",
+            "They're identical in every way except the header"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ JSON handles nested structures (`{a: {b: [1,2]}}`) elegantly; URL-encoded is flat (`a.b[0]=1&a.b[1]=2` — awkward but possible).\n\n✗ 'Identical except header' — very different capabilities.\n✗ 'Reversed' — JSON is the nesting-friendly one.\n✗ 'Only for GET' — GET usually has no body at all."
     },
     {
-        question: "What is the purpose of a loading indicator during an AJAX call?",
-        options: ["To make the page prettier.", "To communicate that a request is in progress — improving perceived performance and preventing duplicate submissions.", "To slow the app.", "Required by HTTP."],
-        correctIndex: 1,
-        justification: "Users should always know something is happening. Show a spinner or skeleton, disable submit buttons to prevent double-submits, and hide the indicator in finally (both success and error).",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><button id="b">Load</button><p id="s" style="color:teal;display:none;">Loading...</p><pre id="o"></pre><script>\ndocument.getElementById("b").onclick = async () => {\n  const btn = document.getElementById("b"), status = document.getElementById("s");\n  btn.disabled = true; status.style.display = "block";\n  try {\n    const r = await fetch("https://jsonplaceholder.typicode.com/posts/1");\n    const d = await r.json();\n    document.getElementById("o").textContent = d.title;\n  } catch (e) { document.getElementById("o").textContent = e.message; }\n  finally { btn.disabled = false; status.style.display = "none"; }\n};\n<\/script></body>`
+        "question": "Why should you prefer `response.json()` over `JSON.parse(response.text())` when using fetch?",
+        "options": [
+            "`.json()` caches the result",
+            "`.json()` handles the streaming read and parsing in one step; calling `.text()` then `JSON.parse()` also works but adds a redundant step and doubles memory for large responses",
+            "They're identical — no preference needed",
+            "`.text()` is deprecated"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Both work, but `.json()` is idiomatic and avoids keeping the whole string in memory before parsing.\n\n✗ 'Identical' — different memory profiles.\n✗ '.text() deprecated' — not deprecated; useful for non-JSON responses.\n✗ 'Caches result' — no caching; the body can only be read once."
     },
     {
-        question: "What is a race condition in AJAX?",
-        options: ["An animation glitch.", "When two requests return out of order, causing stale data to overwrite fresh data.", "A type of HTTP error.", "A caching bug."],
-        correctIndex: 1,
-        justification: "Classic example: type-ahead search where 'ab' returns after 'abc' — the UI shows 'ab' results even though 'abc' is the current query. Fix with AbortController (cancel previous) or by tracking a request ID.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><input id="q" placeholder="Type to search" style="padding:6px;width:300px;"><pre id="o"></pre><script>\nlet lastId = 0;\ndocument.getElementById("q").oninput = async (e) => {\n  const id = ++lastId;\n  const delay = Math.random() * 1000;\n  await new Promise(r => setTimeout(r, delay));\n  if (id !== lastId) { document.getElementById("o").textContent += "Discarded stale result for '" + e.target.value + "' (took " + Math.round(delay) + "ms)\\n"; return; }\n  document.getElementById("o").textContent += "Showing result for '" + e.target.value + "' (took " + Math.round(delay) + "ms)\\n";\n};\n<\/script></body>`
-    },
-
-    /* ============ BINARY & STREAMING ============ */
-    {
-        question: "How do you download an image via fetch and display it?",
-        options: ["fetch(url).then(r => r.blob()) then URL.createObjectURL(blob)", "fetch(url).then(r => r.text())", "fetch(url).then(r => r.json())", "fetch(url).then(r => r.image())"],
-        correctIndex: 0,
-        justification: "Use .blob() for binary data. Then URL.createObjectURL(blob) gives you a blob: URL you can set on <img>. Download programmatically: create an <a download>, set its href, and click it.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><button id="b">Fetch SVG and display</button><br><img id="img" style="margin-top:10px;max-width:200px;"><script>\ndocument.getElementById("b").onclick = async () => {\n  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="teal"/></svg>';\n  const blob = new Blob([svg], {type:"image/svg+xml"});\n  document.getElementById("img").src = URL.createObjectURL(blob);\n};\n<\/script></body>`
+        "question": "You build a URL query string by hand: `?q=hello world&sort=asc`. Why is this risky?",
+        "options": [
+            "Only `?` needs encoding",
+            "The space is illegal in URLs — you must encode as `%20` or `+`. Same for `&`, `=`, `#`, and non-ASCII characters",
+            "It works in Chrome but fails in Firefox",
+            "It's actually fine — browsers auto-encode everything"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Raw spaces, `&`, `=`, `#`, and Unicode break URL parsing. `URLSearchParams` or `encodeURIComponent()` handles this correctly.\n\n✗ 'Browsers auto-encode' — they encode SOME chars, but spaces and `&` in values will corrupt the query.\n✗ 'Only ? needs encoding' — many characters matter.\n✗ 'Chrome vs Firefox' — the bug exists in all browsers."
     },
     {
-        question: "How do you stream a large response chunk-by-chunk?",
-        options: ["res.body is a ReadableStream — use getReader() and read() in a loop.", "Use res.text() only.", "Not possible with fetch.", "Use JSON.parse."],
-        correctIndex: 0,
-        justification: "res.body.getReader() gives you a ReadableStreamDefaultReader. read() returns {done, value} chunks. Perfect for streaming LLM responses, large files, or progress display.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o">Streaming...</pre><script>\n(async()=>{\n  const res = await fetch("https://jsonplaceholder.typicode.com/posts");\n  const reader = res.body.getReader();\n  const decoder = new TextDecoder();\n  let total = 0, chunks = 0;\n  while (true) {\n    const {done, value} = await reader.read();\n    if (done) break;\n    total += value.length; chunks++;\n    document.getElementById("o").textContent = "Chunks received: " + chunks + "\\nBytes: " + total;\n  }\n  document.getElementById("o").textContent += "\\n\\nDone streaming.";\n})();\n<\/script></body>`
-    },
-
-    /* ============ MISC BEST PRACTICES ============ */
-    {
-        question: "Why should you debounce search-as-you-type AJAX calls?",
-        options: ["To make it slower.", "To reduce server load and prevent race conditions — only send the request after typing pauses.", "Debouncing is required.", "Only for POST."],
-        correctIndex: 1,
-        justification: "Without debounce, typing 'hello' sends 5 requests and could return out of order. Debounce waits ~300ms after the last keystroke before firing, cutting server load by up to 80%.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><input id="q" placeholder="Type fast..." style="padding:6px;width:300px;"><pre id="o"></pre><script>\nlet timer, n = 0;\ndocument.getElementById("q").oninput = (e) => {\n  clearTimeout(timer);\n  timer = setTimeout(() => {\n    n++;\n    document.getElementById("o").textContent += "API call #" + n + ": search('" + e.target.value + "')\\n";\n  }, 400);\n};\n<\/script></body>`
+        "question": "What is `FormData` used for, and when should you NOT set `Content-Type` manually with it?",
+        "options": [
+            "It builds a multipart body for form/file uploads — never set `Content-Type` manually, because the browser adds the required boundary automatically",
+            "It's only for text fields; never use it for files",
+            "It's equivalent to `JSON.stringify()` for form data",
+            "It's only valid in jQuery, not native fetch"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `FormData` produces multipart/form-data. The browser inserts the multipart boundary — setting Content-Type manually wipes out the boundary and breaks the request.\n\n✗ 'Only text fields' — FormData is designed for file uploads.\n✗ 'Equivalent to JSON.stringify' — completely different encoding.\n✗ 'jQuery only' — native fetch supports FormData directly."
     },
     {
-        question: "How do you handle authentication tokens in AJAX requests?",
-        options: ["Send them as query parameters.", "Send in the Authorization header: `Authorization: Bearer <token>`", "Store them in the URL.", "Use cookies only."],
-        correctIndex: 1,
-        justification: "Bearer tokens go in the Authorization header. For same-site cookie sessions, use credentials: 'include'. Query strings leak tokens in logs and are considered insecure.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst token = "eyJhbGci...";\ndocument.getElementById("o").textContent = "Pattern:\\n\\nfetch(url, {\\n  headers: {\\n    'Authorization': 'Bearer " + token.slice(0,10) + "...'\\n  }\\n})\\n\\nServer reads: request.headers['authorization']\\nVerifies and grants access.";\n<\/script></body>`
+        "question": "What does `fetch()` return immediately, and what does that object resolve to?",
+        "options": [
+            "A Promise that resolves to a Response object once headers arrive",
+            "An XMLHttpRequest instance",
+            "The JSON response directly",
+            "A string of the raw body"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ fetch returns Promise<Response>. The Response resolves when HEADERS arrive, not the full body — you then call `.json()`/`.text()`/`.blob()` to read the body.\n\n✗ 'JSON directly' — you must parse explicitly.\n✗ 'XHR instance' — fetch doesn't wrap XHR; it's a separate implementation.\n✗ 'Raw body' — the body requires another async call."
     },
     {
-        question: "What is the purpose of an API base URL configuration?",
-        options: ["To slow requests.", "To avoid repeating the host in every call and easily swap between dev/staging/prod.", "To add CORS.", "Required by HTTP."],
-        correctIndex: 1,
-        justification: "Define a base URL once (const API = 'https://api.example.com') and prefix every call. Easier to change environments and keeps code DRY. Many apps use env vars: process.env.API_URL.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst API = "https://jsonplaceholder.typicode.com";\ndocument.getElementById("o").textContent = "BASE: " + API + "\\n\\nCalls:\\n  fetch(API + '/posts')\\n  fetch(API + '/posts/1')\\n  fetch(API + '/users')";\n<\/script></body>`
+        "question": "You call fetch() and the server returns HTTP 500. Does the promise reject?",
+        "options": [
+            "Yes — any 5xx rejects",
+            "No — fetch resolves for any HTTP response (including 4xx/5xx); only NETWORK failures reject",
+            "Only 404 rejects",
+            "It rejects only when the response body is empty"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ The most common fetch gotcha: HTTP errors do NOT reject. You must check `if (!res.ok) throw new Error(...)` manually.\n\n✗ 'Any 5xx rejects' — no; you get a resolved Response with `status: 500`.\n✗ '404 rejects' — no.\n✗ 'Empty body rejects' — body presence is unrelated to rejection."
     },
     {
-        question: "What is idempotency and why does it matter for retries?",
-        options: ["Same request = same result (no side effect change). GET, PUT, DELETE are idempotent; POST is not — retrying POST can create duplicates.", "It is about caching.", "It only applies to PUT.", "Same as CORS."],
-        correctIndex: 0,
-        justification: "If a POST fails mid-flight, retrying might create two records. GET/PUT/DELETE are safe to retry. For POST retries, use an idempotency key (a unique ID header) that the server uses to deduplicate.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "Idempotency:\\n\\nGET     Safe to retry\\nPUT     Safe to retry\\nDELETE  Safe to retry (usually)\\nPOST    NOT safe — creates duplicates\\n\\nFix for POST: send Idempotency-Key header.\\nfetch('/pay', {\\n  method: 'POST',\\n  headers: {'Idempotency-Key': crypto.randomUUID()},\\n  body: JSON.stringify(order)\\n})";\n<\/script></body>`
+        "question": "Which fetch config is correct for sending JSON?",
+        "options": [
+            "fetch(url, 'POST', obj)",
+            "fetch.post(url, obj)",
+            "fetch(url, {body: obj}) — fetch auto-serializes",
+            "fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)})"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ You must stringify the body AND set Content-Type. Fetch does not auto-serialize objects.\n\n✗ `{body: obj}` — sends `[object Object]`.\n✗ `.post()` — not a fetch method.\n✗ `fetch(url, 'POST', obj)` — wrong signature; the second arg is an options object."
     },
     {
-        question: "Why should you check response.ok before calling response.json()?",
-        options: ["response.json() will throw on non-JSON bodies (like HTML error pages).", "response.ok is required for all reads.", "It is faster.", "It is not necessary."],
-        correctIndex: 0,
-        justification: "Error responses often return HTML (e.g., nginx 502 pages). response.json() tries to parse HTML as JSON and throws a confusing SyntaxError. Always check response.ok first (or wrap in try/catch with content-type check).",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nfetch("https://jsonplaceholder.typicode.com/nonexistent").then(async (res) => {\n  document.getElementById("o").textContent = "status: " + res.status + "\\nContent-Type: " + res.headers.get("Content-Type");\n  if (!res.ok) { document.getElementById("o").textContent += "\\n\\nSkipped .json() — would have thrown."; return; }\n  const data = await res.json();\n  document.getElementById("o").textContent += "\\nData: " + JSON.stringify(data);\n});\n<\/script></body>`
-    },
-
-    /* ============ FORM DATA & MULTIPART ============ */
-    {
-        question: "What is the difference between application/json and multipart/form-data?",
-        options: ["They are the same.", "JSON sends one JSON string; multipart splits the body into parts (fields + files) with boundaries.", "Multipart is only for text.", "JSON is deprecated."],
-        correctIndex: 1,
-        justification: "application/json: body is a single JSON string. multipart/form-data: body has parts separated by boundaries — required for file uploads and often used for mixed text + file payloads.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\ndocument.getElementById("o").textContent = "application/json body:\\n  {\\\"name\\\":\\\"A\\\",\\\"file\\\":\\\"...\\\"}\\n\\nmultipart/form-data body:\\n  --boundary\\n  Content-Disposition: form-data; name=\\\"name\\\"\\n  A\\n  --boundary\\n  Content-Disposition: form-data; name=\\\"file\\\"; filename=\\\"a.png\\\"\\n  <binary>\\n  --boundary--";\n<\/script></body>`
+        "question": "How do you abort an in-flight fetch()?",
+        "options": [
+            "Pass `{signal: controller.signal}` in the options, then call `controller.abort()` — where `controller = new AbortController()`",
+            "Call `fetch.cancel()`",
+            "Return `false` from the `.then()` handler",
+            "Call `response.abort()`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ AbortController + signal is the standard mechanism. The fetch promise rejects with a DOMException whose `.name` is 'AbortError'.\n\n✗ 'fetch.cancel()' — no such method.\n✗ 'response.abort()' — response is not the abort target.\n✗ 'Return false' — has no effect on an in-flight request."
     },
     {
-        question: "When using FormData with fetch, should you set the Content-Type header?",
-        options: ["Yes, always set application/json.", "No — the browser sets multipart/form-data with the correct boundary automatically.", "Yes, set text/plain.", "Only for POST."],
-        correctIndex: 1,
-        justification: "Manually setting Content-Type breaks the boundary. Fetch detects FormData and generates the correct header. Just pass {method:'POST', body: formData} and let the browser handle it.",
-        demoCode: `<body style="font-family:sans-serif;padding:20px;"><pre id="o"></pre><script>\nconst fd = new FormData();\nfd.append("name", "DeepSeek");\nfd.append("score", "100");\ndocument.getElementById("o").textContent = "Correct:\\n  fetch(url, {method:'POST', body: fd})\\n  // browser adds: Content-Type: multipart/form-data; boundary=----...\\n\\nWrong:\\n  fetch(url, {method:'POST', body: fd, headers:{'Content-Type':'multipart/form-data'}})\\n  // breaks because boundary is missing";\n<\/script></body>`
+        "question": "You need to distinguish 'request aborted by user' from 'actual failure' in fetch. What check reveals this?",
+        "options": [
+            "`if (error.code === 'CANCELLED')`",
+            "`if (!response.ok)` — every abort sets ok to false",
+            "`if (error.message === 'cancel')`",
+            "`if (error.name === 'AbortError')`"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Aborts produce a DOMException with `name === 'AbortError'` (or `TypeError` in some older browsers). Check `.name` — it's stable.\n\n✗ 'error.code' — no such property.\n✗ 'error.message === cancel' — messages vary by browser.\n✗ '!response.ok' — no response exists after abort; the promise rejects."
+    },
+    {
+        "question": "What's the fetch equivalent of `xhr.upload.onprogress` for tracking upload progress?",
+        "options": [
+            "`fetch(url, {onprogress: fn})`",
+            "Fetch has no upload progress in most browsers — use XMLHttpRequest or a library like axios",
+            "`response.body.onprogress`",
+            "`ReadableStream` via `response.body.getReader()` — but this is DOWNLOAD progress, not upload"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Upload progress is a real limitation of fetch. If you need it, use XHR (or a library that wraps XHR). Download progress IS possible via `response.body` streaming.\n\n✗ 'response.body.onprogress' — that would be download progress if it existed.\n✗ 'ReadableStream = upload' — ReadableStream tracks download, not upload.\n✗ 'onprogress option' — not a fetch option."
+    },
+    {
+        "question": "What does CORS actually do, and who enforces it?",
+        "options": [
+            "It blocks the server from receiving the request at all",
+            "It blocks the request from leaving the browser — enforced by the OS",
+            "It blocks your JS from READING the cross-origin response unless the server opted in via headers — enforced by the browser",
+            "It encrypts cross-origin traffic"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ CORS is a browser-enforced READ restriction. The request usually reaches the server — but without the right headers, JS can't see the response.\n\n✗ 'Blocks the request' — the request is sent; only the response is hidden.\n✗ 'Server blocks it' — the server can't block a browser from asking.\n✗ 'Encrypts traffic' — CORS has nothing to do with encryption."
+    },
+    {
+        "question": "Which header does a server send to allow a specific origin to read its response?",
+        "options": [
+            "`CORS-Enabled: true`",
+            "`X-Frame-Options: *`",
+            "`Allow-Origin: *`",
+            "`Access-Control-Allow-Origin: *` (or a specific origin URL)"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ `Access-Control-Allow-Origin` is the canonical header. `*` allows any origin; a specific URL allows only that one.\n\n✗ X-Frame-Options — clickjacking protection.\n✗ Allow-Origin — not a real header.\n✗ CORS-Enabled — not a real header."
+    },
+    {
+        "question": "Why does curl or Postman often succeed when fetch fails with a CORS error?",
+        "options": [
+            "CORS is a browser-only security feature — curl/Postman/Node don't enforce it, so they see the response the browser would hide",
+            "They use HTTPS while the browser uses HTTP",
+            "They retry automatically",
+            "They send special headers to bypass CORS"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ CORS lives in the browser. If your browser fails but curl succeeds, the SERVER is missing CORS headers — the browser is protecting the user.\n\n✗ 'Special headers' — no such thing.\n✗ 'HTTPS vs HTTP' — unrelated.\n✗ 'Auto-retry' — irrelevant."
+    },
+    {
+        "question": "A fetch to another domain has `Access-Control-Allow-Origin: *` and works. You now add `credentials: 'include'`. What happens?",
+        "options": [
+            "It works but cookies are silently dropped",
+            "It still works — nothing changes",
+            "It FAILS — `*` cannot be used with credentials; the server must send a specific origin URL instead of `*`",
+            "It works if the fetch URL is HTTPS"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ Credentialed requests require `Access-Control-Allow-Origin: <specific-origin>`. The wildcard `*` is forbidden with credentials.\n\n✗ 'Still works' — this is the classic CORS-with-credentials trap.\n✗ 'Silently dropped' — not silent; the browser blocks the response read.\n✗ 'HTTPS' — HTTPS is necessary for cookies but doesn't fix the CORS policy."
+    },
+    {
+        "question": "You need to search-as-you-type without hammering the API. What's the standard pattern?",
+        "options": [
+            "Debounce the input — wait ~300ms after the last keystroke, then send a single request",
+            "Use `setTimeout` with a random delay between 0 and 1000ms",
+            "Send a request on every keystroke — servers are fast",
+            "Send requests only on Enter key"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ Debounce collapses rapid keystrokes into one call after the user pauses.\n\n✗ 'Every keystroke' — floods the server and returns out of order.\n✗ 'Random delay' — doesn't prevent storms; still sends a burst.\n✗ 'Only on Enter' — poor UX for search-as-you-type."
+    },
+    {
+        "question": "The user types 'abc', the request for 'ab' returns AFTER the request for 'abc'. What goes wrong, and how do you fix it?",
+        "options": [
+            "A race condition — the stale 'ab' result overwrites the fresh 'abc' result. Fix: cancel prior requests with AbortController, or track a request ID and ignore stale responses",
+            "Nothing — responses are always ordered by request time",
+            "The browser re-orders requests automatically by timestamp",
+            "The server caches the 'ab' response forever"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ Classic race condition in type-ahead. Two fixes: abort previous request (cleanest with AbortController) or ignore responses with an old ID.\n\n✗ 'Responses ordered by request' — never; network latency varies.\n✗ 'Server caches forever' — unrelated.\n✗ 'Browser re-orders' — browsers do not reorder by request time."
+    },
+    {
+        "question": "You want a loading spinner to show while an AJAX call runs, and hide it whether the call succeeds or fails. Which structure?",
+        "options": [
+            "Show spinner → set a 5-second timeout → hide spinner",
+            "Show spinner → try { await fetch } catch { log } finally { hide spinner } — the `finally` block guarantees cleanup",
+            "Never hide it — the browser clears it",
+            "Show spinner → call fetch → hide spinner in `.then()` only"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `finally` runs after both success and failure — the correct place to hide the spinner and re-enable buttons.\n\n✗ 'Hide in .then' — never fires on error; spinner stays forever.\n✗ '5s timeout' — arbitrary; wrong for slow or fast responses.\n✗ 'Browser clears it' — no auto-clearing."
+    },
+    {
+        "question": "Which is the recommended way to attach an authentication token to AJAX requests?",
+        "options": [
+            "Send the token in the `Authorization: Bearer <token>` header",
+            "Put it in the body of every GET request",
+            "Store it in `localStorage` and read it in the URL",
+            "Append `?token=...` to every URL"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ Bearer tokens go in the Authorization header. Query strings leak into logs, caches, and Referer headers.\n\n✗ 'URL parameter' — leaks the token.\n✗ 'URL with localStorage' — same leakage.\n✗ 'Body of GET' — GET typically has no body."
+    },
+    {
+        "question": "You have three independent API calls that can run in parallel. What's the fastest correct approach?",
+        "options": [
+            "Use `setTimeout` to stagger them by 100ms each",
+            "Use a `for` loop with `await` inside",
+            "`await fetch(a); await fetch(b); await fetch(c);` — one after another",
+            "`await Promise.all([fetch(a), fetch(b), fetch(c)])` — all start simultaneously and resolve together"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Promise.all starts all requests concurrently — total wait ≈ slowest request, not the sum.\n\n✗ Sequential awaits — total wait = sum of all latencies.\n✗ 'Staggered timeouts' — slower than parallel, no benefit.\n✗ 'Loop with await' — that's sequential."
+    },
+    {
+        "question": "Which jQuery method is the direct equivalent of `fetch(url).then(r => r.json())`?",
+        "options": [
+            "`$.json(url)`",
+            "`$.ajaxJSON(url)`",
+            "`$.getJSON(url, callback)` — fetches and parses JSON in one call",
+            "`$.get(url)` — returns text"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `$.getJSON` combines the request and parsing, like fetch + .json().\n\n✗ `$.get` — returns text by default; needs a dataType hint to parse JSON.\n✗ `$.ajaxJSON` — doesn't exist.\n✗ `$.json` — doesn't exist."
+    },
+    {
+        "question": "In `$.ajax({method:'POST', data: {name: 'A'}})`, how is the body encoded by default?",
+        "options": [
+            "As raw text",
+            "As `application/json`",
+            "As `application/x-www-form-urlencoded` — jQuery form-encodes objects by default",
+            "As `multipart/form-data`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ jQuery serializes plain objects to URL-encoded form by default. For JSON, you must explicitly set `contentType: 'application/json'` AND `data: JSON.stringify(obj)`.\n\n✗ 'JSON by default' — a very common misconception.\n✗ 'Multipart' — only when you pass FormData.\n✗ 'Raw text' — not how jQuery handles objects."
+    },
+    {
+        "question": "What's the fetch equivalent of jQuery's `$.ajax({url, error: fn})` behaviour for HTTP 4xx?",
+        "options": [
+            "You must check `if (!res.ok) throw new Error(...)` — fetch does NOT reject on 4xx/5xx, so you build the equivalent manually",
+            "fetch's `.catch()` — it fires for 4xx just like jQuery's error",
+            "Return `fetch(url, {rejectOnHttpError: true})`",
+            "`fetch.on('error', fn)`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ jQuery's error callback fires for HTTP failures AND network failures. fetch only rejects on network failures — you must convert HTTP status into a throw yourself.\n\n✗ '.catch() fires for 4xx' — a very common fetch mistake.\n✗ 'fetch.on' — not a real method.\n✗ 'rejectOnHttpError' — no such option."
+    },
+    {
+        "question": "Which jQuery function serializes a form into a query string for AJAX submission?",
+        "options": [
+            "`$(form).data()`",
+            "`$(form).stringify()`",
+            "`$(form).serialize()`",
+            "`$(form).values()`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `.serialize()` builds `a=1&b=2` from successful form controls (with a `name`, not disabled, etc.).\n\n✗ `.data()` — reads data-* attributes.\n✗ `.values()` — doesn't exist.\n✗ `.stringify()` — doesn't exist."
+    },
+    {
+        "question": "You have a `status` of 0 on an XHR — what does that indicate?",
+        "options": [
+            "The request hasn't been sent yet",
+            "The response is empty",
+            "The server responded with 200",
+            "A network-level failure (offline, DNS, CORS block, or the request never reached a server) — HTTP status codes start at 100"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Status 0 means no HTTP response was received. The `onerror` event usually fires for these.\n\n✗ 'Server returned 200' — that's `status: 200`.\n✗ 'Empty response' — an empty 200 is still status 200.\n✗ 'Not sent yet' — if not sent, the status is undefined, not 0."
+    },
+    {
+        "question": "You set `Content-Type: application/json` on a fetch call but the server receives an empty body. What's the most likely bug?",
+        "options": [
+            "Content-Type is case-sensitive and must be lowercase",
+            "You need `method: 'PUT'` for JSON",
+            "The server doesn't support JSON",
+            "You forgot `body: JSON.stringify(obj)` — fetch doesn't auto-serialize; the body must be a string"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ fetch does not stringify objects — `body: obj` sends `[object Object]`, which the server may reject as invalid JSON (appearing empty).\n\n✗ 'Server doesn't support JSON' — unlikely; usually the client is at fault.\n✗ 'PUT required for JSON' — any method can carry JSON.\n✗ 'Case-sensitive' — Content-Type values are case-insensitive."
+    },
+    {
+        "question": "You call `response.json()` twice on the same fetch response. What happens?",
+        "options": [
+            "The second call re-fetches automatically",
+            "The second call returns null",
+            "Both calls succeed — the response is cached",
+            "The second call throws — the body stream can only be read ONCE. Use `response.clone()` if you need two reads"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ The body is a one-shot stream. Calling `.json()`, `.text()`, or `.blob()` a second time throws `TypeError: Body has already been consumed`.\n\n✗ 'Both succeed' — a common belief that catches people out.\n✗ 'Returns null' — throws, doesn't return null.\n✗ 'Re-fetches' — no auto-refetch."
+    },
+    {
+        "question": "What is the practical difference between an XMLHttpRequest `onerror` and a fetch `.catch()`?",
+        "options": [
+            "Both fire for every non-2xx status",
+            "They are identical in scope",
+            "XHR's `onerror` fires for HTTP errors (4xx/5xx); fetch's `.catch()` only fires for network errors",
+            "XHR's `onerror` fires ONLY for network errors; fetch's `.catch()` fires for both network and HTTP errors"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ A subtle but important difference: XHR `onerror` fires only for NETWORK errors (not HTTP status); fetch `.catch()` also only fires for network errors. NEITHER fires for 4xx/5xx — you must check status/`res.ok` for HTTP errors.\n\n✗ 'Identical' — different APIs.\n✗ 'XHR fires for HTTP errors' — common belief, but wrong. XHR `onerror` is network-only.\n✗ 'Both fire for non-2xx' — neither does by default."
+    },
+    {
+        "question": "You're fetching from `https://api.example.com` on a page served from `https://www.example.com`. Does CORS apply?",
+        "options": [
+            "Only if you send credentials",
+            "Only for POST requests",
+            "No — both are HTTPS and same root domain",
+            "Yes — `api.example.com` and `www.example.com` are DIFFERENT hosts, so different origins (host is part of the origin)"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Origin = protocol + host + port. `api.example.com` ≠ `www.example.com` — subdomains are different hosts, so it's a cross-origin request and CORS applies.\n\n✗ 'Same root domain' — subdomains are separate origins.\n✗ 'Only with credentials' — CORS applies regardless of credentials.\n✗ 'Only POST' — applies to all methods."
     }
-
 ];

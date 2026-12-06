@@ -946,3 +946,6 @@ a:hover { color: var(--primary-hover); }
         transition-duration: 0.01ms !important;
     }
 }
+.justification {
+    white-space: pre-line;
+}
