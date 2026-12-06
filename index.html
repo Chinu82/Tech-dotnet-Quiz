@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tech Quiz Hub — Master the fundamentals</title>
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-icon">🧠</span>
+          <span class="brand-name">Tech Quiz Hub</span>
+        </a>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
+          <span class="theme-icon-moon">🌙</span>
+          <span class="theme-icon-sun">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1 class="hero-title">Master the fundamentals</h1>
+        <p class="hero-subtitle">
+          Curated questions across your entire stack. Wrong answers teach you
+          more than right ones.
+        </p>
+
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="topic-search"
+            class="search-input"
+            placeholder="Search topics…"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat">
+            <span class="stat-value" id="stat-topics">0</span>
+            <span class="stat-label">Topics</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-answered">0</span>
+            <span class="stat-label">Answered</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-correct">0</span>
+            <span class="stat-label">Correct</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-percent">0%</span>
+            <span class="stat-label">Accuracy</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="stat-time">0.0s</span>
+            <span class="stat-label">Total Time</span>
+          </div>
+        </div>
+
+        <div class="stats-actions">
+          <button type="button" class="link-btn" id="reset-all-btn">
+            Reset all progress
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="topics-grid"
+        id="topics-grid"
+        aria-live="polite"
+      ></section>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p>😶 No topics match your search.</p>
+      </div>
+    </main>
+
+    <script src="js/topics.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pattern</title>
+  </head>
+  <body>
+    <form>
+      <label
+        >ZIP (5 digits):
+        <input
+          type="text"
+          name="zip"
+          pattern="[0-8]{5}"
+          title="Exactly 5 digits"
+          required
+        />
+      </label>
+      <button>Submit</button>
+    </form>
+    <h3>Scripts are blocked inside this sandboxed iframe:</h3>
+    <iframe
+      sandbox
+      srcdoc="<button onclick='alert(1)'>Click (won't work)</button>"
+      width="300"
+      height="80"
+      style="border: 2px solid #e67e22"
+    ></iframe>
+    <iframe
+      srcdoc="<h2 style='color:green'>Inline HTML</h2><p>From srcdoc.</p>"
+      width="400"
+      height="120"
+      style="border: 1px solid #888"
+    ></iframe>
+  </body>
+</html>

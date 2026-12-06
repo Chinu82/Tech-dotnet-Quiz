@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JS Quiz | Tech Quiz Hub</title>
+    <script src="../js/theme.js"></script>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body data-topic="html">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="../index.html" class="brand">
+          <span class="brand-icon">🧠</span>
+          <span class="brand-name">Tech Quiz Hub</span>
+        </a>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
+          <span class="theme-icon-moon">🌙</span>
+          <span class="theme-icon-sun">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container quiz-page">
+      <div class="page-header">
+        <h1 class="page-title">📄 Java Script Quiz</h1>
+        <span class="quiz-timer" id="quiz-timer" title="Total active time">
+          <span class="quiz-timer-label">⏱</span>
+          <span class="quiz-timer-value">0.0s</span>
+        </span>
+        <a href="../index.html" class="back-link">← Back to topics</a>
+      </div>
+
+      <div id="quiz-container"></div>
+
+      <div id="results-summary"></div>
+    </main>
+
+    <script src="../js/data/js-data.js"></script>
+    <script src="../js/quiz-engine.js"></script>
+  </body>
+</html>
