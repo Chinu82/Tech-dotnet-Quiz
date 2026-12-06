@@ -23,12 +23,11 @@
         return body || fromPath || 'unknown';
     }
     function formatDuration(ms) {
-        if (!ms || ms < 0) return '0.0s';
-        var s = ms / 1000;
-        if (s < 10) return s.toFixed(1) + 's';
-        if (s < 60) return Math.round(s) + 's';
-        var m = Math.floor(s / 60);
-        var sec = Math.floor(s % 60);
+        if (!ms || ms < 0) return '0s';
+        var totalSeconds = Math.round(ms / 1000);
+        if (totalSeconds < 60) return totalSeconds + 's';
+        var m = Math.floor(totalSeconds / 60);
+        var sec = totalSeconds % 60;
         return m + ':' + (sec < 10 ? '0' : '') + sec;
     }
 

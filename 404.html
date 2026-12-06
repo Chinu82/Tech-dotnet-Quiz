@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Page Not Found | Tech Quiz Hub</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='30' fill='white'/%3E%3Ctext x='50' y='50' font-size='42' text-anchor='middle' dominant-baseline='central'%3E🧠%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("techQuiz_theme");
+        var prefersDark =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --accent-pink: #ec4899;
+        --shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12);
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --bg: #0b1220;
+        --surface: #111c33;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #1e293b;
+        --primary: #818cf8;
+        --primary-hover: #a5b4fc;
+        --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.6);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease;
+        -webkit-font-smoothing: antialiased;
+      }
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.2s ease;
+      }
+      .theme-toggle:hover {
+        transform: translateY(-1px);
+      }
+      .theme-icon-moon {
+        display: inline;
+      }
+      .theme-icon-sun {
+        display: none;
+      }
+      [data-theme="dark"] .theme-icon-moon {
+        display: none;
+      }
+      [data-theme="dark"] .theme-icon-sun {
+        display: inline;
+      }
+      .wrap {
+        max-width: 520px;
+        text-align: center;
+      }
+      .brain {
+        font-size: 4rem;
+        line-height: 1;
+        margin-bottom: 20px;
+        display: inline-block;
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      .code {
+        font-size: clamp(4rem, 18vw, 8rem);
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        line-height: 0.9;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--accent-pink) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+      p {
+        color: var(--text-muted);
+        font-size: 0.98rem;
+        line-height: 1.6;
+        margin-bottom: 28px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.94rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+      .btn-primary:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-1px);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .brain {
+          animation: none;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Toggle dark mode"
+    >
+      <span class="theme-icon-moon">🌙</span>
+      <span class="theme-icon-sun">☀️</span>
+    </button>
+
+    <div class="wrap">
+      <div class="brain">🧠</div>
+      <div class="code">404</div>
+      <h1>Page not found</h1>
+      <p>
+        The page you're looking for doesn't exist or may have moved. Let's get
+        you back to the quizzes.
+      </p>
+      <div class="actions">
+        <a id="home-link" class="btn btn-primary" href="./">🏠 Go home</a>
+        <button class="btn btn-ghost" onclick="history.back()">
+          ← Go back
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // Detect GitHub Pages base path so home link works from any broken URL
+        var homeHref;
+        if (location.hostname.endsWith(".github.io")) {
+          var parts = location.pathname.split("/").filter(Boolean);
+          homeHref = "/" + (parts[0] || "") + "/";
+        } else {
+          homeHref = "index.html";
+        }
+        document.getElementById("home-link").href = homeHref;
+
+        // Theme toggle
+        var btn = document.getElementById("theme-toggle");
+        btn.addEventListener("click", function () {
+          var isDark =
+            document.documentElement.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            document.documentElement.removeAttribute("data-theme");
+            localStorage.setItem("techQuiz_theme", "light");
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            localStorage.setItem("techQuiz_theme", "dark");
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
