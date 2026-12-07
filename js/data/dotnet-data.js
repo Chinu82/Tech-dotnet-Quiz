@@ -1,772 +1,607 @@
 var quizData = [
     {
-        "question": "In ADO.NET, which two objects together form the CONNECTED architecture for reading data?",
+        "question": "In a modern ASP.NET Core app, what does `Program.cs` typically do?",
         "options": [
-            "DataAdapter + DataSet",
-            "Connection + DataReader (via Command)",
-            "DataTable + DataView",
-            "DataView + DataRow"
-        ],
-        "correctIndex": 1,
-        "justification": "✓ Connection + Command + DataReader is the connected model — the DataReader holds an open stream to the DB until closed.\n\n✗ DataAdapter + DataSet — that's the DISCONNECTED model; the adapter fills the DataSet and closes the connection.\n✗ DataTable + DataView — DataTable is in-memory data; DataView is a sortable view of it. Neither needs a live connection.\n✗ DataView + DataRow — both are in-memory constructs after data is fetched."
-    },
-    {
-        "question": "Which is the correct pattern for managing a `SqlConnection` in modern C#?",
-        "options": [
-            "Call `Close()` only at the end of the method — the GC will call `Dispose()` eventually",
-            "Call `Open()` in the constructor and `Close()` in a finalizer",
-            "Create the connection once as a `static` field for the app's lifetime",
-            "Wrap in `using` (or `await using`) — dispose returns the connection to the pool immediately, even if an exception is thrown"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `using` guarantees `Dispose()`, which returns the underlying connection to the pool — critical for scaling under load.\n\n✗ 'Close() at the end' — skipped if an exception is thrown; connection leaks until GC.\n✗ 'static field' — SqlConnection is NOT thread-safe; sharing across requests causes corruption. This is a common anti-pattern.\n✗ 'Constructor + finalizer' — finalizers run non-deterministically and slow down GC."
-    },
-    {
-        "question": "You set `Pooling=true` (default). When you call `connection.Close()`, what ACTUALLY happens?",
-        "options": [
-            "The connection is queued for deferred disposal at the next GC",
-            "The connection is reset and returned to a pool — the physical socket stays OPEN for reuse",
-            "The physical TCP connection is closed and freed immediately",
-            "The connection is destroyed but the next `Open()` re-establishes the TLS handshake from scratch"
-        ],
-        "correctIndex": 1,
-        "justification": "✓ Pooling avoids the expensive TCP + TLS + auth handshake per request. `Close()` resets the connection state and returns it to the pool.\n\n✗ 'Physical TCP closed' — that's `Pooling=false` behavior (slow).\n✗ 'Deferred to GC' — pooling is deterministic; the reset happens on `Close()`.\n✗ 'TLS handshake from scratch' — the entire point of pooling is to skip that."
-    },
-    {
-        "question": "What does `Integrated Security=True` in a SQL Server connection string mean?",
-        "options": [
-            "The connection uses a self-signed certificate for encryption",
-            "The connection reuses the last authenticated session from IIS",
-            "The credentials are stored in the connection string as plain text",
-            "The app authenticates using the Windows identity of the running process (or user) — no username/password in the string"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Integrated Security = Windows Authentication. Under IIS / ASP.NET Core, this is often the App Pool identity — be aware of double-hop issues with remote SQL.\n\n✗ 'Plain text in string' — that's `User Id=x;Password=y` (SQL auth).\n✗ 'Self-signed cert' — unrelated; that's `Encrypt=True;TrustServerCertificate=True`.\n✗ 'Reuses IIS session' — no such mechanism."
-    },
-    {
-        "question": "What does `SqlCommand.ExecuteScalar()` return?",
-        "options": [
-            "The first ROW as a `DataRow`",
-            "The entire result set as `object[][]`",
-            "The first COLUMN of the first ROW of the result, as `object` — `null` if the result set is empty",
-            "The number of rows affected as `int`"
+            "It's only used for database migrations",
+            "It only stores the connection string",
+            "It's the app entry point — creates the builder, registers services (DI), and configures the middleware pipeline",
+            "It holds all controller classes"
         ],
         "correctIndex": 2,
-        "justification": "✓ `ExecuteScalar()` returns `object` — you must cast. Use for `SELECT COUNT(*)`, `SELECT MAX(...)`, `SCOPE_IDENTITY()`, etc.\n\n✗ 'First row as DataRow' — that's `ExecuteReader()` or `DataTable`.\n✗ 'Rows affected as int' — that's `ExecuteNonQuery()`.\n✗ 'Entire result set' — that's `ExecuteReader()`."
+        "justification": "✓ Program.cs is the entry point: `WebApplication.CreateBuilder(args)` → register services → `app.Use...()` → `app.Map...()` → `app.Run()`.\n\n✗ 'Holds all controllers' — controllers live in their own files (Controllers/ folder).\n✗ 'Only stores connection string' — that's appsettings.json.\n✗ 'Only for migrations' — migrations live in EF Core's Migrations/ folder."
     },
     {
-        "question": "You run `UPDATE Products SET Price = Price * 1.1 WHERE CategoryId = 3` with `ExecuteNonQuery()`. What does the return value represent?",
+        "question": "Which line creates the ASP.NET Core app builder in .NET 6+?",
         "options": [
-            "Always 1, indicating success",
-            "The number of rows AFFECTED by the statement, or -1 for statements like DDL that don't apply",
-            "The number of statements in the batch",
-            "The SQL Server @@ROWCOUNT from the session BEFORE this query"
-        ],
-        "correctIndex": 1,
-        "justification": "✓ `ExecuteNonQuery()` returns `int` = affected rows (for INSERT/UPDATE/DELETE) or -1 for statements that don't affect rows (CREATE TABLE, EXEC, etc.).\n\n✗ 'Always 1' — a common wrong assumption; would be wrong for multi-row updates.\n✗ 'Number of statements' — nope; rowcount per call.\n✗ '@@ROWCOUNT from before' — resets on each statement."
-    },
-    {
-        "question": "A `SqlDataReader` requires an OPEN connection. What does `Read()` actually do on each call?",
-        "options": [
-            "Executes the query again for the next row",
-            "Reads all rows into memory, then iterates locally",
-            "Advances to the next row in the open result stream — returns `false` when exhausted",
-            "Returns a `DataRow` object"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ `Read()` streams rows from the server one at a time — memory-efficient but requires an open connection.\n\n✗ 'Reads all rows into memory' — that's `DataTable.Load()`, not `Read()`.\n✗ 'Returns DataRow' — returns `bool`; you access columns via `reader[\"Name\"]` or `reader.GetString(i)`.\n✗ 'Re-executes query' — the query runs once; rows stream from the open result set."
-    },
-    {
-        "question": "Which is TRUE about `SqlDataAdapter` vs `SqlDataReader`?",
-        "options": [
-            "DataReader is faster for large result sets; DataAdapter is faster for small sets",
-            "DataAdapter only works with SQL Server; DataReader is generic",
-            "DataAdapter fills a DataSet/DataTable and DISCONNECTS — DataReader keeps the connection open until you close it",
-            "They are aliases — same functionality"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ DataAdapter is the DISCONNECTED model — the connection is closed once the fill completes. DataReader streams while the connection stays open.\n\n✗ 'Aliases' — different architecture entirely.\n✗ 'Faster/slower based on size' — the trade-off is memory vs. connection hold time, not row count.\n✗ 'DataAdapter SQL Server only' — `SqlDataAdapter` is SQL Server-specific, but `OleDbDataAdapter`, `OdbcDataAdapter`, `MySqlDataAdapter` exist for others."
-    },
-    {
-        "question": "What is a `DataSet` in ADO.NET?",
-        "options": [
-            "An in-memory cache of tables, relationships, and constraints — fully disconnected from the DB once filled",
-            "A single database table's snapshot",
-            "A live cursor to a query result",
-            "A connection pool"
+            "`var builder = WebApplication.CreateBuilder(args);`",
+            "`var app = new WebApp();`",
+            "`var builder = new HostBuilder().Build();`",
+            "`var app = WebApplication.Create();`"
         ],
         "correctIndex": 0,
-        "justification": "✓ DataSet is a mini relational database in memory — multiple tables, relations, constraints. Perfect for disconnected scenarios (mobile, offline).\n\n✗ 'Single table snapshot' — that's `DataTable` (a DataSet can hold many).\n✗ 'Live cursor' — no; it's disconnected.\n✗ 'Connection pool' — unrelated concept."
+        "justification": "✓ `WebApplication.CreateBuilder(args)` is the standard entry line — returns a builder where you register services via `builder.Services`.\n\n✗ `new WebApp()` — no such class.\n✗ `WebApplication.Create()` — exists but doesn't take args; not the typical pattern.\n✗ `HostBuilder().Build()` — old generic-host pattern; ASP.NET Core uses WebApplication."
     },
     {
-        "question": "Why does parameterized SQL (`@name`) prevent SQL injection where string concatenation does not?",
+        "question": "In Program.cs, what's the DIFFERENCE between `builder.Services` and `app`?",
         "options": [
-            "Parameters are automatically wrapped in single quotes",
-            "Parameters are base64-encoded by the driver",
-            "Parameters are HTML-encoded before being sent",
-            "Parameters are sent as TYPED values out-of-band, never parsed as SQL — the server treats them as data, not code"
+            "`app` registers services; `builder.Services` configures middleware",
+            "They are the same object",
+            "`builder.Services` registers services (DI); `app` configures the middleware pipeline",
+            "`builder.Services` is only for logging"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `builder.Services.AddXxx()` registers services. `app.UseXxx()` and `app.MapXxx()` configure the pipeline. Two different phases.\n\n✗ 'Same object' — different types entirely.\n✗ 'Only logging' — services include DbContext, controllers, HttpClient, everything.\n✗ 'Reversed' — services on builder, pipeline on app."
+    },
+    {
+        "question": "You see `app.Run();` at the bottom of Program.cs. What does it do?",
+        "options": [
+            "Runs a database migration",
+            "Compiles the project",
+            "Executes a SQL query",
+            "Starts the web server and blocks until the app shuts down"
         ],
         "correctIndex": 3,
-        "justification": "✓ SqlParameter sends the value via RPC (sp_executesql) — never string-interpolated into the SQL text. `' OR '1'='1` becomes a literal string parameter, not a clause.\n\n✗ 'HTML-encoded' — wrong layer entirely.\n✗ 'Wrapped in quotes' — string concatenation with quotes is exactly the vulnerable pattern.\n✗ 'Base64-encoded' — not how parameterization works."
+        "justification": "✓ `app.Run()` starts Kestrel (the web server) and blocks — the app stays alive until shutdown.\n\n✗ 'Executes SQL' — that's ADO.NET `cmd.ExecuteReader()`.\n✗ 'Runs migrations' — that's `db.Database.Migrate()`.\n✗ 'Compiles project' — that's `dotnet build`."
     },
     {
-        "question": "To execute a stored procedure with `SqlCommand`, which combination is correct?",
+        "question": "Which Program.cs line would you use to add Razor Pages support?",
         "options": [
-            "`cmd.CommandType = CommandType.Text; cmd.CommandText = \"EXEC dbo.GetOrders\"` — that's the ONLY way",
-            "Set `cmd.CommandText = \"{sp:d.o.GetOrders}\"` — brace syntax for procedures",
-            "`cmd.CommandType = CommandType.StoredProcedure; cmd.CommandText = \"dbo.GetOrders\";` then add SqlParameters",
-            "`cmd.ExecuteStoredProcedure(\"dbo.GetOrders\")` — a dedicated method"
+            "`builder.Services.AddPages();`",
+            "`app.AddMvc();`",
+            "`builder.Services.AddRazorPages();` and `app.MapRazorPages();`",
+            "`app.UseRazor();`"
         ],
         "correctIndex": 2,
-        "justification": "✓ `CommandType.StoredProcedure` + `CommandText = name` (with or without `dbo.`) + `Parameters.Add` — the canonical pattern.\n\n✗ `CommandType.Text` with EXEC — WORKS but defeats some benefits (plan reuse, metadata) and requires manual parameter format.\n✗ `ExecuteStoredProcedure` — no such method.\n✗ Brace syntax — that's not ADO.NET."
+        "justification": "✓ Both lines are needed: `AddRazorPages()` registers services; `MapRazorPages()` wires the endpoints into the pipeline.\n\n✗ `AddPages()` — not a real method.\n✗ `UseRazor()` — not real.\n✗ `app.AddMvc()` — not the pattern; it's `builder.Services.AddMvc()`."
     },
     {
-        "question": "Which is the correct pattern for a multi-statement ADO.NET transaction?",
+        "question": "You see `app.UseRouting();` in Program.cs. What's its role?",
         "options": [
-            "Call `conn.BeginTransaction()` after every command individually",
-            "Call `BeginTransaction()` and use `TransactionScope` — they are synonyms",
-            "Call `conn.BeginTransaction()`, assign to `cmd.Transaction`, then `Commit()` on success or `Rollback()` on exception inside try/catch",
-            "Set `SET XACT_ABORT ON` and let SQL Server handle it — no client transaction"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ Every `SqlCommand` inside the transaction MUST have `.Transaction` set — otherwise you get `InvalidOperationException: ExecuteNonQuery requires the command to have a transaction`.\n\n✗ 'BeginTransaction per command' — each is a separate transaction; no atomicity across them.\n✗ 'SET XACT_ABORT only' — that's server-side behavior; the client still needs to commit/rollback explicitly.\n✗ 'TransactionScope synonym' — different APIs; TransactionScope uses MSDTC for cross-DB scenarios."
-    },
-    {
-        "question": "Which async pattern is preferred for ADO.NET in ASP.NET Core?",
-        "options": [
-            "`await conn.OpenAsync()` / `await cmd.ExecuteReaderAsync()` — frees the thread during I/O wait",
-            "Wrap synchronous calls in `Task.Run()`",
-            "`conn.Open()` / `cmd.ExecuteReader()` — synchronous methods only",
-            "Use `async void` on your repository methods"
+            "Selects which endpoint (controller action or minimal API) matches the incoming URL",
+            "Enables HTTPS",
+            "Registers routes to controllers",
+            "Executes a database query per request"
         ],
         "correctIndex": 0,
-        "justification": "✓ Async ADO.NET APIs (`OpenAsync`, `ExecuteReaderAsync`, `ExecuteScalarAsync`, `ReadAsync`) release the thread during network I/O — critical for ASP.NET Core scaling.\n\n✗ Synchronous only — blocks a thread per request; kills throughput.\n✗ `Task.Run()` wrapping sync — wastes a thread on a busy thread-pool thread.\n✗ `async void` — exceptions escape; use `async Task<T>`."
+        "justification": "✓ `UseRouting()` reads the URL and picks the endpoint. The actual execution happens at `MapControllers()`/`MapGet()`.\n\n✗ 'Registers routes' — routes are registered by `MapControllers()` and route attributes.\n✗ 'Runs DB queries' — nothing to do with the DB.\n✗ 'Enables HTTPS' — that's `UseHttpsRedirection()`."
     },
     {
-        "question": "`cmd.ExecuteReader(CommandBehavior.CloseConnection)` — what does this specifically do?",
+        "question": "For a minimal API, which Program.cs pattern creates a GET endpoint at `/hello`?",
         "options": [
-            "Closes the connection when the COMMAND is disposed",
-            "Opens a new connection if the current one is closed",
-            "Closes the connection when the READER closes, not when the command completes",
-            "Closes the connection when the DataReader is created"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ `CommandBehavior.CloseConnection` ties the connection's lifetime to the DataReader's `Close()`/`Dispose()` — great for passing readers up from repository methods without leaking connections.\n\n✗ 'Opens new connection' — no.\n✗ 'On Command dispose' — it's on the reader.\n✗ 'On DataReader creation' — that would be useless."
-    },
-    {
-        "question": "A stored procedure returns THREE separate result sets. How do you iterate all of them?",
-        "options": [
-            "Call `ExecuteReader()` three times",
-            "Use `ExecuteScalar()` three times",
-            "Set `cmd.MultipleResults = true`",
-            "Call `reader.NextResult()` after consuming the current set — loop while it returns `true`"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `SqlDataReader.NextResult()` moves to the next result set. Pattern: `do { while(reader.Read()) {...} } while (reader.NextResult());`\n\n✗ 'ExecuteReader three times' — executes the SP three times.\n✗ `cmd.MultipleResults` — no such property.\n✗ `ExecuteScalar three times` — same problem as above, plus drops additional columns."
-    },
-    {
-        "question": "Why is `SqlDataReader` NOT thread-safe, and what's the practical implication?",
-        "options": [
-            "It requires a `Mutex` around every `Read()` call",
-            "It streams rows on an open connection — the reader and its connection must stay on one thread's execution context for the request's lifetime",
-            "It is thread-safe in .NET 6+ but not in .NET Framework",
-            "It uses a shared static lock internally — slow under load"
+            "`app.Get(\"/hello\", () => \"Hi\");`",
+            "`app.MapGet(\"/hello\", () => \"Hi\");`",
+            "`app.Route(\"/hello\").Get(...)`",
+            "`builder.Services.MapGet(\"/hello\", ...)`"
         ],
         "correctIndex": 1,
-        "justification": "✓ SqlDataReader is a stateful stream — reading from two threads corrupts the stream state. Keep it on the request thread (or use async `await`) and dispose promptly.\n\n✗ 'Shared static lock' — no such thing.\n✗ 'Requires Mutex' — no.\n✗ '.NET 6 makes it thread-safe' — it doesn't; the docs still say one read at a time."
+        "justification": "✓ `app.MapGet(\"/path\", handler)` is the minimal API pattern.\n\n✗ `app.Get` — not a method on `WebApplication`.\n✗ `app.Route(...)` — not real.\n✗ `builder.Services.MapGet` — MapGet is on the app, not on services."
     },
     {
-        "question": "What does `SqlBulkCopy` do that a loop of `ExecuteNonQuery()` INSERTs cannot?",
+        "question": "Which line in Program.cs adds controller support to the API?",
         "options": [
-            "Works only with `DataTable`, never `IDataReader`",
-            "Encrypts rows in transit",
-            "Bypasses permissions to insert into tables you can't normally write",
-            "Streams large volumes of rows directly into a table using a minimally-logged bulk insert protocol — orders of magnitude faster than row-by-row inserts"
+            "`app.UseControllers();`",
+            "`builder.Services.AddMvc();`",
+            "`app.Controllers.Add();`",
+            "`builder.Services.AddControllers();`"
         ],
         "correctIndex": 3,
-        "justification": "✓ SqlBulkCopy uses `bcp`-style bulk insert — dramatically faster (10-100x) for hundreds of thousands of rows.\n\n✗ 'Encrypts in transit' — encryption is TLS/Always Encrypted, unrelated.\n✗ 'Bypasses permissions' — no; you still need INSERT permission.\n✗ 'Only DataTable' — accepts `DataTable`, `DataRow[]`, or `IDataReader` — including a SqlDataReader from another DB."
+        "justification": "✓ `AddControllers()` is the API-only registration (no views). Use `AddControllersWithViews()` if you need Razor views too.\n\n✗ `UseControllers()` — not real; it's `MapControllers()`.\n✗ `AddMvc()` — works but includes views + Razor Pages — heavier.\n✗ `app.Controllers.Add()` — nonsense."
     },
     {
-        "question": "You want to capture a stored procedure's OUTPUT parameter. What is the correct sequence?",
+        "question": "Where does a typical connection string go in `appsettings.json`?",
         "options": [
-            "Use `cmd.Parameters[\"@out\"].Value` BEFORE execution — the value is bound up front",
-            "Call `cmd.ExecuteReader()` and check `reader[0]`",
-            "Add a parameter with `Direction = Output`; execute the command; read `param.Value` after execution",
-            "Use `cmd.ExecuteScalar()` — it captures the first output parameter automatically"
+            "Under `\"ConnectionStrings\": { \"Default\": \"...\" }`",
+            "Under `\"Database\": { \"Conn\": \"...\" }`",
+            "At the top level as `\"ConnectionString\": \"...\"`",
+            "In a separate `connection.json` file"
         ],
-        "correctIndex": 2,
-        "justification": "✓ Set `Direction = ParameterDirection.Output`, execute, then read `.Value`. Note: `ExecuteNonQuery()` MUST be called even if you don't use the rowcount.\n\n✗ 'ExecuteScalar captures output' — no; ExecuteScalar is for result set scalars.\n✗ 'Read before execution' — the value is only populated AFTER the SP runs.\n✗ 'reader[0]' — that's a result set column, not an output parameter."
+        "correctIndex": 0,
+        "justification": "✓ The `ConnectionStrings` section is the standard — read via `Configuration.GetConnectionString(\"Default\")`.\n\n✗ Top-level `\"ConnectionString\"` — works but not standard; GetConnectionString won't find it.\n✗ `\"Database\"` section — custom; not the convention.\n✗ `connection.json` — no such default file."
     },
     {
-        "question": "How do you read a stored procedure's RETURN value (e.g., `RETURN 0` on success)?",
+        "question": "Given this appsettings.json, how do you read the Default connection string in Program.cs?",
         "options": [
-            "Use `cmd.ExecuteScalar()`",
-            "Add a parameter with `Direction = ReturnValue` — SqlCommand fills it after execution",
-            "`RETURN` values cannot be read in ADO.NET",
-            "Read `cmd.ExecuteNonQuery()` — that's the return value"
+            "`builder.Configuration.GetConnectionString(\"Default\")`",
+            "`appsettings.Default`",
+            "`Configuration[\"ConnectionStrings\"]`",
+            "`Configuration[\"Default\"]`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `GetConnectionString(name)` reads from the `ConnectionStrings` section — merges appsettings, env vars, User Secrets automatically.\n\n✗ `Configuration[\"Default\"]` — misses the section prefix; should be `Configuration[\"ConnectionStrings:Default\"]`.\n✗ `Configuration[\"ConnectionStrings\"]` — returns the whole section, not a specific string.\n✗ `appsettings.Default` — no such object."
+    },
+    {
+        "question": "Which is a valid SQL Server connection string?",
+        "options": [
+            "`Server=localhost;Database=MyDb;User Id=sa;Password=Pass123;`",
+            "`host=localhost;db=MyDb;user=sa;pass=Pass123;`",
+            "`url=localhost;MyDb;sa;Pass123`",
+            "`mysql://sa:Pass123@localhost/MyDb`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ Standard SQL Server format: `Server=...;Database=...;User Id=...;Password=...;` (or `Trusted_Connection=True` for Windows auth).\n\n✗ `host/db/user/pass` — those are MySQL/PHP keywords, not SQL Server.\n✗ URL form `mysql://` — not how ADO.NET connection strings work.\n✗ Comma list — invalid format."
+    },
+    {
+        "question": "How does `appsettings.Development.json` interact with `appsettings.json`?",
+        "options": [
+            "It is loaded only for production",
+            "It overrides matching keys from appsettings.json in the Development environment",
+            "It replaces appsettings.json in Development",
+            "It is ignored — you must load it manually"
         ],
         "correctIndex": 1,
-        "justification": "✓ `ParameterDirection.ReturnValue` captures the SP's RETURN int. Requires `CommandType.StoredProcedure`.\n\n✗ 'ExecuteNonQuery returns it' — returns affected rows, not the SP return code.\n✗ 'Cannot be read' — it can, via ReturnValue direction.\n✗ 'ExecuteScalar' — returns first column/row of a result set, not the return code."
+        "justification": "✓ The environment-specific file is loaded AFTER appsettings.json — matching keys override; others fall back.\n\n✗ 'Replaces entirely' — only overrides matching keys.\n✗ 'Only production' — Development.json loads when `ASPNETCORE_ENVIRONMENT=Development`.\n✗ 'Manual load' — automatic in the default host."
     },
     {
-        "question": "A `SqlException` is thrown. Which property gives you the specific SQL Server error NUMBER (e.g., 2627 for unique constraint violation)?",
+        "question": "Which config source OVERRIDES the others in the default ASP.NET Core setup?",
         "options": [
-            "`ex.Message.Contains(\"2627\")` — the message is the only source",
-            "`ex.HResult` — same as SQL error number",
-            "`ex.Number` — the numeric error code; also `ex.Class` for severity",
-            "`ex.Status`"
+            "Environment variables",
+            "appsettings.Development.json",
+            "User Secrets",
+            "appsettings.json"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ Order (last wins): appsettings.json → appsettings.{Env}.json → User Secrets → Environment variables → command line. Env vars beat all file-based sources.\n\n✗ appsettings.json — loaded first, overridden by everything else.\n✗ Development.json — loaded after appsettings but before env vars.\n✗ User Secrets — loaded before env vars."
+    },
+    {
+        "question": "Where are User Secrets stored in ASP.NET Core development?",
+        "options": [
+            "In the user's profile folder (`%APPDATA%\\Microsoft\\UserSecrets\\`) — outside the project",
+            "In `Properties/secrets.json` — committed with the project",
+            "In environment variables",
+            "In `appsettings.json` in the project"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ User Secrets live in `%APPDATA%\\Microsoft\\UserSecrets\\<project-id>\\secrets.json` — outside the project so they never get committed.\n\n✗ 'In appsettings.json' — defeats the purpose.\n✗ 'Committed secrets.json' — never commit secrets.\n✗ 'In env vars' — different provider."
+    },
+    {
+        "question": "You add `\"ApiSettings\": { \"Timeout\": 30 }` to appsettings.json. How do you read it?",
+        "options": [
+            "`Configuration.ApiSettings.Timeout`",
+            "`Configuration[\"ApiSettings\"]` returns the timeout value",
+            "`Configuration[\"Timeout\"]`",
+            "`Configuration.GetValue<int>(\"ApiSettings:Timeout\")`"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Keys are joined with `:` — `Configuration.GetValue<int>(\"ApiSettings:Timeout\")`.\n\n✗ `Configuration[\"ApiSettings\"]` — returns a section, not a scalar.\n✗ `Configuration.ApiSettings` — no dynamic property access.\n✗ `Configuration[\"Timeout\"]` — misses the section prefix."
+    },
+    {
+        "question": "Which command adds a secret to User Secrets for your project?",
+        "options": [
+            "`dotnet secrets add ApiKey secretvalue`",
+            "`dotnet user-secrets set \"ApiKey\" \"secretvalue\"`",
+            "`dotnet config set ApiKey secretvalue`",
+            "`dotnet env set ApiKey secretvalue`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `dotnet user-secrets set \"key\" \"value\"` — the standard CLI command.\n\n✗ `secrets add` — no such command.\n✗ `config set` — not real.\n✗ `env set` — not real."
+    },
+    {
+        "question": "Which NuGet package do you typically install for connecting to SQL Server in ADO.NET?",
+        "options": [
+            "`System.Data`",
+            "`Microsoft.Data.SqlClient`",
+            "`SqlServer.Data`",
+            "`System.Data.OleDb`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `Microsoft.Data.SqlClient` is the modern package (successor to `System.Data.SqlClient`). Actively maintained.\n\n✗ `System.Data` — contains base classes (IDbConnection), not the SQL driver.\n✗ `System.Data.OleDb` — old OLEDB drivers, deprecated for SQL Server.\n✗ `SqlServer.Data` — no such package."
+    },
+    {
+        "question": "You registered `services.AddScoped<SqlConnection>(_ => new SqlConnection(connStr))`. Why is Scoped the right choice?",
+        "options": [
+            "Scoped creates a new connection every time it's requested",
+            "Scoped makes the connection thread-safe",
+            "Scoped is required for HTTPS",
+            "Scoped gives one connection per HTTP request — dispose at request end returns it to the pool"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ Scoped = one instance per HTTP request. Disposing at request end returns the connection to the pool. Multiple repos share it safely within the request.\n\n✗ 'New every time' — that's Transient.\n✗ 'Required for HTTPS' — unrelated.\n✗ 'Thread-safe' — SqlConnection is NOT thread-safe regardless."
+    },
+    {
+        "question": "You open a SqlConnection, run a query, and forget to close it. What's the practical impact?",
+        "options": [
+            "No impact — the GC closes it immediately",
+            "The next request reuses it automatically",
+            "The connection stays checked out of the pool — you'll eventually hit `Timeout expired. The timeout period elapsed...` errors under load",
+            "The SQL Server shuts down"
         ],
         "correctIndex": 2,
-        "justification": "✓ `SqlException.Number` is the SQL Server error code. Wrap error handling on `ex.Number == 2627` (unique) or `2601` (duplicate key).\n\n✗ 'Message search' — fragile; localization breaks it.\n✗ 'HResult' — the .NET HRESULT, not the SQL error number.\n✗ 'Status' — no such property on SqlException."
+        "justification": "✓ Unclosed connections stay in the pool consumed. Under load, the pool exhausts and new `Open()` calls time out. Classic production bug.\n\n✗ 'GC closes immediately' — non-deterministic; too late under load.\n✗ 'Reused automatically' — the pool doesn't know the caller is done.\n✗ 'SQL Server shuts down' — no; only that client app runs out of pool."
     },
     {
-        "question": "What's the DEFAULT `CommandTimeout` on a `SqlCommand`, and why does it matter?",
+        "question": "Which ADO.NET method is BEST for `SELECT COUNT(*) FROM Users`?",
         "options": [
-            "30 seconds — a slow query will throw SqlException unless you increase the timeout",
-            "0 (no timeout) — queries wait forever",
+            "`Execute()`",
+            "`ExecuteReader()`",
+            "`ExecuteNonQuery()`",
+            "`ExecuteScalar()`"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ `ExecuteScalar()` returns the first cell of the first row — perfect for one-value queries.\n\n✗ `ExecuteReader()` — returns a reader; overkill for a single value.\n✗ `ExecuteNonQuery()` — for INSERT/UPDATE/DELETE; returns affected rows.\n✗ `Execute()` — no such method."
+    },
+    {
+        "question": "Which ADO.NET method should you use for `UPDATE Users SET Name='X' WHERE Id=1`?",
+        "options": [
+            "`ExecuteCommand()`",
+            "`ExecuteScalar()`",
+            "`ExecuteReader()`",
+            "`ExecuteNonQuery()`"
+        ],
+        "correctIndex": 3,
+        "justification": "✓ `ExecuteNonQuery()` runs INSERT/UPDATE/DELETE and returns affected row count.\n\n✗ `ExecuteScalar()` — for scalar result sets; on UPDATE it returns null.\n✗ `ExecuteReader()` — for SELECT.\n✗ `ExecuteCommand()` — no such method."
+    },
+    {
+        "question": "What does this connection string `Server=.;Database=Shop;Trusted_Connection=True;` mean?",
+        "options": [
+            "Connect to a database named '.' using SQL auth",
+            "Connect to a remote host named `Shop`",
+            "Connect to the LOCAL default SQL Server instance on `Shop` DB, using the current Windows user",
+            "This is invalid syntax"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `Server=.` = local default instance. `Trusted_Connection=True` = Windows auth (current user's identity).\n\n✗ 'Database named .' — the dot is the server, not DB.\n✗ 'Remote host Shop' — Shop is the database, not server.\n✗ 'Invalid syntax' — valid and common."
+    },
+    {
+        "question": "Why is `Integrated Security=True` often preferred over `User Id=...;Password=...`?",
+        "options": [
+            "It uses the current Windows identity — no password stored in the connection string",
+            "It allows more connections",
+            "It bypasses authentication entirely",
+            "It's faster"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ No credentials in the connection string = nothing to leak. Windows auth is the secure default for on-prem SQL Server.\n\n✗ 'Faster' — connection speed is similar.\n✗ 'More connections' — unrelated.\n✗ 'Bypasses auth' — still authenticates, just via Windows."
+    },
+    {
+        "question": "Your API is deployed to IIS and uses Windows auth to reach SQL. It fails with 'Login failed for user NT AUTHORITY\\ANONYMOUS LOGON'. Why?",
+        "options": [
+            "You must use `Integrated Security=False` always",
+            "The app pool identity has no SQL login — grant SQL access to the app pool identity, or switch to SQL auth",
+            "The connection string is malformed",
+            "You forgot to set `Encrypt=True`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Under IIS, `Integrated Security` uses the APP POOL identity (often `ApplicationPoolIdentity` or `NetworkService`) — not the end user. That principal needs a SQL login + DB user.\n\n✗ `Encrypt=True` — encryption is separate from auth.\n✗ 'Always use Integrated Security=False' — not the fix; you can grant access properly.\n✗ 'Malformed' — connection string is fine; the error names a valid identity."
+    },
+    {
+        "question": "Which pattern correctly opens a SqlConnection, runs a query, and closes safely?",
+        "options": [
+            "`new SqlConnection(cs).Execute(query);`",
+            "`var conn = new SqlConnection(cs); conn.Open(); /* ... */ conn.Close();`",
+            "`using var conn = new SqlConnection(cs); conn.Open(); /* ... */`",
+            "`SqlConnection.Open(cs); /* ... */ SqlConnection.Close();`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `using var conn = new SqlConnection(cs); conn.Open();` — Dispose() runs at end of scope (even on exception) and returns the connection to the pool.\n\n✗ Manual `Open()/Close()` — Close() is skipped if an exception is thrown.\n✗ `.Execute()` — no such method.\n✗ Static Open/Close — no such API."
+    },
+    {
+        "question": "What's wrong with this code? `var cmd = new SqlCommand(\"SELECT * FROM Users WHERE Name='\" + name + \"'\", conn);`",
+        "options": [
+            "Nothing — this is valid",
+            "String concatenation → SQL injection. Use `@name` as a SqlParameter instead",
+            "Missing `cmd.CommandType = Text`",
+            "The connection needs to be opened before `new SqlCommand`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Direct concatenation allows injection — `name = \"'; DROP TABLE Users; --\"` executes as SQL. Parameters send the value as data, not code.\n\n✗ 'Valid' — syntactically valid, but vulnerable.\n✗ 'Missing CommandType' — Text is the default.\n✗ 'Connection before new' — command creation doesn't require an open connection; you open before executing."
+    },
+    {
+        "question": "How do you safely pass a user's input `name` into `SELECT * FROM Users WHERE Name = @name`?",
+        "options": [
+            "`cmd.Parameters.Add(\"name\", name);`",
+            "Put `name` directly in the SQL string",
+            "`cmd.Parameters.AddWithValue(\"@name\", name);`",
+            "`cmd.Param(\"@name\", name);`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `cmd.Parameters.AddWithValue(\"@name\", name)` adds a parameter. (For production, `Add(\"@name\", SqlDbType.NVarChar).Value = name;` is preferred for type accuracy.)\n\n✗ `Parameters.Add(\"name\", name)` — 2-arg overload treats the second arg as TYPE, not value; sends garbage.\n✗ `cmd.Param(...)` — no such method.\n✗ 'Directly in string' — that's injection."
+    },
+    {
+        "question": "Which is the correct way to execute a parameterized query and read the results?",
+        "options": [
+            "`var reader = cmd.ExecuteReader(); while (reader.Read()) { var val = reader[\"Name\"]; }`",
+            "`var rows = cmd.Execute();`",
+            "`cmd.Select()`",
+            "`foreach (var r in cmd.ExecuteReader()) { }`"
+        ],
+        "correctIndex": 0,
+        "justification": "✓ `ExecuteReader()` + `while (reader.Read())` is the standard pattern. Access columns by name or index.\n\n✗ `Execute()` — not real.\n✗ `foreach` on a reader — DataReader is not IEnumerable.\n✗ `cmd.Select()` — not real."
+    },
+    {
+        "question": "You run `ExecuteNonQuery()` and get 0 for an UPDATE. What does it mean?",
+        "options": [
+            "An exception occurred",
+            "The database is offline",
+            "No rows matched the WHERE clause (or values were already identical)",
+            "The command failed silently"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ Return 0 = zero rows affected. Common when the WHERE clause matches nothing or values are unchanged.\n\n✗ 'Exception' — exceptions throw, not return 0.\n✗ 'DB offline' — would throw a connection error.\n✗ 'Silent failure' — 0 is a legitimate result."
+    },
+    {
+        "question": "Which property gives you the SQL Server error NUMBER (like 2627 for unique constraint) inside a catch block?",
+        "options": [
+            "`ex.Status`",
+            "`ex.Number` (on `SqlException`)",
+            "`ex.Code`",
+            "`ex.Message`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ `SqlException.Number` — the numeric error code. Use for branching: `if (ex.Number == 2627) { /* duplicate key */ }`.\n\n✗ `ex.Message` — localized text; fragile to parse.\n✗ `ex.Code` — no such property.\n✗ `ex.Status` — not on SqlException."
+    },
+    {
+        "question": "You want to run TWO INSERTs atomically. Which pattern is correct?",
+        "options": [
+            "Wrap in `Task.Run()` — async makes it atomic",
+            "`using var tx = conn.BeginTransaction(); cmd1.Transaction = tx; cmd2.Transaction = tx; try { /* both */ tx.Commit(); } catch { tx.Rollback(); throw; }`",
+            "Run both without a transaction — the DB handles it",
+            "Set `cmd.AutoCommit = false`"
+        ],
+        "correctIndex": 1,
+        "justification": "✓ Begin a transaction, assign it to EVERY command (`cmd.Transaction = tx`), commit on success, rollback on exception. Missing `.Transaction` on a command throws at runtime.\n\n✗ 'No transaction' — inserts aren't atomic; one can commit and the other fail.\n✗ `AutoCommit` — not real.\n✗ `Task.Run` — async has nothing to do with atomicity."
+    },
+    {
+        "question": "What's the DEFAULT `CommandTimeout` on a `SqlCommand`?",
+        "options": [
             "5 seconds",
+            "30 seconds — slow queries throw `SqlException` unless you increase it",
+            "0 (no timeout)",
             "60 seconds"
         ],
-        "correctIndex": 0,
-        "justification": "✓ Default is 30 seconds. Long-running reports need `cmd.CommandTimeout = 0` (infinite) or a larger value. The default trips up developers on slow queries.\n\n✗ 0 — that's the 'infinite' setting, not the default.\n✗ 5s — too short for the default.\n✗ 60s — also not the default."
+        "correctIndex": 1,
+        "justification": "✓ Default is 30 seconds. For long reports, set `cmd.CommandTimeout = 0` (infinite) or a larger value.\n\n✗ '60s' — not the default.\n✗ '0' — that's the infinite setting, not the default.\n✗ '5s' — too short."
     },
     {
-        "question": "You want a transaction with no dirty reads AND no non-repeatable reads, but phantoms are acceptable. Which isolation level?",
+        "question": "Why is `ExecuteReaderAsync()` better than `ExecuteReader()` inside an ASP.NET Core action?",
         "options": [
-            "Repeatable Read",
-            "Read Committed",
-            "Read Uncommitted",
-            "Serializable"
+            "It frees the request thread during DB I/O — improves throughput under load",
+            "It's the only one that works with SQL Server",
+            "It's faster per query",
+            "It skips validation"
         ],
         "correctIndex": 0,
-        "justification": "✓ Repeatable Read holds shared locks for the transaction — re-reads return the same values (no non-repeatable reads). Phantoms (new rows matching the WHERE) can still appear.\n\n✗ Read Uncommitted — dirty reads possible (worst).\n✗ Serializable — eliminates phantoms too; heavier locking.\n✗ Read Committed — allows non-repeatable reads."
+        "justification": "✓ Async ADO.NET methods release the thread during network I/O. Under concurrency, more requests can be served with fewer threads.\n\n✗ 'Only one that works' — both work.\n✗ 'Skips validation' — unrelated.\n✗ 'Faster per query' — same query time; the benefit is thread efficiency."
     },
     {
-        "question": "You build a single `SqlCommand` with two semicolon-separated SELECTs and call `ExecuteReader()`. What happens?",
+        "question": "You want to insert 500,000 rows quickly. Which approach is fastest?",
         "options": [
-            "The second SELECT is silently dropped",
-            "An exception is thrown for multiple statements",
-            "Only the first SELECT runs",
-            "Both SELECTs return data — `reader.NextResult()` moves from the first to the second result set"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ ADO.NET supports batch statements — `NextResult()` walks the result sets. Useful for multi-query reads on one round trip.\n\n✗ 'First only' — both run.\n✗ 'Exception' — valid.\n✗ 'Second dropped' — no; both execute."
-    },
-    {
-        "question": "Which is TRUE about closing a `SqlConnection` while a `SqlDataReader` is still open?",
-        "options": [
-            "The reader continues to work — connections and readers are independent",
-            "Close() automatically closes all readers",
-            "The reader throws but the connection stays open",
-            "The connection Close() blocks until the reader is closed first, or throws if `MultipleActiveResultSets` is disabled"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Without MARS (`MultipleActiveResultSets=True`), an open DataReader locks the connection. Closing the connection first throws or blocks.\n\n✗ 'Reader keeps working' — no; the reader depends on the connection.\n✗ 'Close() auto-closes readers' — it doesn't; you must close the reader first.\n✗ 'Reader throws but connection open' — the closing sequence fails before both close."
-    },
-    {
-        "question": "What does `MultipleActiveResultSets=True` (MARS) enable, and what's the trade-off?",
-        "options": [
-            "Multiple simultaneous SqlCommands on the SAME connection — at the cost of slightly more server resources per connection",
-            "Multiple simultaneous connections per process",
-            "Better connection pooling",
-            "Bulk insert performance"
+            "`SqlBulkCopy` from a `DataTable` or `IDataReader`",
+            "`ExecuteNonQuery()` in a loop with no transaction",
+            "`ExecuteNonQuery()` in a loop wrapped in one transaction",
+            "Insert one by one via EF Core `Add` + `SaveChangesAsync()` per row"
         ],
         "correctIndex": 0,
-        "justification": "✓ MARS allows multiple open readers on ONE connection — useful when you iterate a reader and issue more commands inside the loop. Trade-off: more server memory per connection.\n\n✗ 'Multiple connections' — that's pooling, not MARS.\n✗ 'Better pooling' — unrelated.\n✗ 'Bulk insert' — different feature (SqlBulkCopy)."
+        "justification": "✓ `SqlBulkCopy` uses a minimally-logged bulk insert — orders of magnitude faster for large volumes.\n\n✗ Loop without transaction — slow; each insert commits separately.\n✗ Loop in one transaction — faster than no transaction but still per-row round trips.\n✗ EF per row — extremely slow (network round trip per entity)."
     },
     {
-        "question": "In a modern ASP.NET Core app, what is the role of `Program.cs`?",
+        "question": "You want to inject `IConfiguration` into a service. What must Program.cs contain?",
         "options": [
-            "Only holds configuration JSON",
-            "Only handles static files",
-            "Only defines controllers",
-            "The entry point — builds the host, registers services (DI), and configures the middleware pipeline"
+            "`builder.Services.AddSingleton<IConfiguration>(builder.Configuration);` — but the default host already registers it",
+            "Nothing — `IConfiguration` is auto-injected everywhere",
+            "`builder.Services.AddConfig();`",
+            "`app.UseConfiguration();`"
         ],
-        "correctIndex": 3,
-        "justification": "✓ `Program.cs` orchestrates `WebApplication.CreateBuilder()`, `builder.Services.Add...`, `app.Use...`, `app.Map...`. The old `Startup.cs` was merged into `Program.cs` in .NET 6+.\n\n✗ 'Only config JSON' — config lives in `appsettings.json`.\n✗ 'Only controllers' — controllers are registered, not defined here.\n✗ 'Only static files' — `app.UseStaticFiles()` is one line, but that's just part of the pipeline."
+        "correctIndex": 0,
+        "justification": "✓ `IConfiguration` is registered by `CreateBuilder()` automatically — the code shown is redundant. In practice you just inject `IConfiguration` in your service constructor.\n\n✗ 'Nothing needed, auto' — true in spirit, but the option says inject everywhere including models; that's not the case.\n✗ `AddConfig()` — not real.\n✗ `UseConfiguration()` — not real."
     },
     {
-        "question": "You have `app.UseAuthentication()`, `app.UseAuthorization()`, `app.UseCors()`, `app.MapControllers()`. Which ORDER is correct?",
+        "question": "Which line in Program.cs adds Swagger UI for development only?",
         "options": [
-            "Authorization → CORS → Authentication → MapControllers",
-            "Authentication → Authorization → CORS → MapControllers",
-            "MapControllers → Authorization → Authentication → CORS",
-            "CORS → Authentication → Authorization → MapControllers"
+            "`builder.Services.AddSwagger();`",
+            "`app.UseHttpsRedirection();`",
+            "`if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }`",
+            "`app.EnableSwagger();`"
         ],
-        "correctIndex": 3,
-        "justification": "✓ CORS must run before auth (preflight requests have no credentials), then auth → authorization, then endpoints.\n\n✗ 'MapControllers first' — endpoints must be last.\n✗ 'Authorization before Authentication' — authorization needs an authenticated principal.\n✗ 'CORS after auth' — preflight would be blocked by auth."
+        "correctIndex": 2,
+        "justification": "✓ Typically wrapped in `IsDevelopment()` so Swagger isn't exposed in production. Requires `AddEndpointsApiExplorer()` + `AddSwaggerGen()` in services.\n\n✗ `AddSwagger()` — not the standard method (`AddSwaggerGen()`).\n✗ `app.EnableSwagger()` — not real.\n✗ `UseHttpsRedirection()` — for HTTPS, not Swagger."
     },
     {
-        "question": "What's the difference between `app.Use()`, `app.Run()`, and `app.Map()` in the pipeline?",
+        "question": "You want to enable HTTPS redirection in production. Which pipeline order is correct?",
         "options": [
-            "They are synonyms",
-            "Use = middleware with next(); Run = terminal middleware (short-circuits); Map = branch by path prefix",
-            "Use is legacy; the others replace it",
-            "Use = inline endpoints; Run = only for exceptions; Map = only for WebSockets"
+            "After `MapControllers()`",
+            "Inside controllers",
+            "Near the top, before any logic that might leak data over HTTP — typically right after `UseRouting()` or at the start of the pipeline",
+            "At the very end"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `UseHttpsRedirection()` should run early so no downstream logic processes an insecure request.\n\n✗ 'After MapControllers' — too late; the request already executed.\n✗ 'At the very end' — same problem.\n✗ 'Inside controllers' — the middleware runs before the controller."
+    },
+    {
+        "question": "Which line exposes controller endpoints in Program.cs?",
+        "options": [
+            "`app.UseControllers();`",
+            "`app.Controllers.MapAll();`",
+            "`app.MapControllers();`",
+            "`app.AddControllers();`"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `app.MapControllers()` wires up controller endpoints. `builder.Services.AddControllers()` registers them in DI, but the endpoints are only served after `MapControllers()`.\n\n✗ `UseControllers()` — not real.\n✗ `app.AddControllers()` — on builder, not app.\n✗ `Controllers.MapAll()` — not real."
+    },
+    {
+        "question": "Which combination is needed for a minimal API endpoint at `POST /api/orders`?",
+        "options": [
+            "`app.Post(\"/api/orders\", ...)`",
+            "`app.MapPost(\"/api/orders\", (Order o) => Results.Ok(o));`",
+            "`[HttpPost]` attribute on a controller",
+            "`builder.Services.AddOrders();`"
         ],
         "correctIndex": 1,
-        "justification": "✓ `Use` calls `next()` to continue the pipeline. `Run` terminates — never calls next. `Map(\"/path\", ...)` branches the pipeline for a URL prefix.\n\n✗ 'Synonyms' — completely different roles.\n✗ Wrong descriptions.\n✗ 'Use is legacy' — all three are current."
+        "justification": "✓ `app.MapPost(\"/path\", handler)` is the minimal API pattern. The handler parameter is auto-bound from the JSON body.\n\n✗ `AddOrders()` — not real.\n✗ `app.Post(...)` — not real; it's `MapPost`.\n✗ `[HttpPost]` — that's the CONTROLLER pattern, not minimal API."
     },
     {
-        "question": "Which DI lifetime should a `DbContext` typically use?",
+        "question": "Which `builder.Services` call registers a DbContext with SQL Server?",
         "options": [
-            "Transient — new instance every resolution",
-            "Either Transient or Singleton depending on size",
-            "Singleton — one per app; best performance",
-            "Scoped — one per HTTP request, matching the request's unit of work"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ DbContext is designed as a SCOPED service — one per request. Registering it as Singleton causes concurrency bugs (DbContext is not thread-safe). Transient works but creates excess instances.\n\n✗ Singleton — captured DbContext breaks under concurrent requests.\n✗ Transient — works but wasteful; every resolution gets a new context.\n✗ 'Either' — only Scoped is the recommended default."
-    },
-    {
-        "question": "A Singleton service takes a Scoped service in its constructor. What happens?",
-        "options": [
-            "You get a captive dependency — the Scoped object lives for the app's lifetime, defeating per-request state. Modern DI throws `InvalidOperationException` at startup for built-in container",
-            "The DI container promotes the Scoped to Singleton automatically",
-            "It works fine — the container re-creates the scoped service per request",
-            "Compilation fails"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ A Singleton capturing a Scoped is a captive dependency. ASP.NET Core's built-in DI detects this at build time and throws. Fix: inject `IServiceScopeFactory` and create a scope manually.\n\n✗ 'Promoted automatically' — no such promotion.\n✗ 'Works fine' — no; the scoped service leaks.\n✗ 'Compilation fails' — the compiler doesn't know DI lifetimes; it's a runtime check."
-    },
-    {
-        "question": "What is a Minimal API in ASP.NET Core 6+?",
-        "options": [
-            "An API without JSON serialization",
-            "A shim over controllers — same engine, different syntax",
-            "A reduced feature-set of controllers with no model binding",
-            "Endpoints defined with `MapGet`/`MapPost` in `Program.cs` without controllers — lower ceremony, better perf for small APIs"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Minimal APIs skip controller discovery, routing attributes, and model-binding via `[FromBody]`. Just `app.MapGet(\"/users/{id}\", (int id) => ...)`.\n\n✗ 'Shim over controllers' — genuinely different endpoint implementation.\n✗ 'No model binding' — they DO bind (via parameters).\n✗ 'No JSON' — same JSON serializer."
-    },
-    {
-        "question": "Which attribute explicitly tells ASP.NET Core to bind a value from the request BODY?",
-        "options": [
-            "`[FromBody]` — deserializes from JSON/XML content",
-            "`[FromHeader]`",
-            "`[FromForm]` — that's also body-based but only for form-encoded",
-            "`[FromRoute]`"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ `[FromBody]` uses the input formatter (System.Text.Json by default) to deserialize the request body.\n\n✗ `[FromForm]` — binds form-encoded body, not JSON.\n✗ `[FromHeader]` — reads a header.\n✗ `[FromRoute]` — reads a route parameter."
-    },
-    {
-        "question": "What does `[ApiController]` on a controller class enable AUTOMATICALLY?",
-        "options": [
-            "Swagger generation only",
-            "Authentication only",
-            "Automatic 400 responses on invalid ModelState + required attribute routing + inference of binding sources",
-            "HTTPS enforcement"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ `[ApiController]` opts into API conventions — the biggest being auto-400 with `ProblemDetails` on model validation failure (no need for `if (!ModelState.IsValid)`).\n\n✗ 'Authentication' — separate (`[Authorize]`).\n✗ 'Swagger' — separate (`AddSwaggerGen`).\n✗ 'HTTPS' — separate (`UseHttpsRedirection`)."
-    },
-    {
-        "question": "You want a route that matches `/api/products/42` but NOT `/api/products/abc`. Which is the correct route constraint?",
-        "options": [
-            "`[HttpGet(\"{id:int}\")]`",
-            "`[HttpGet(\"{id}\")]`",
-            "`[HttpGet(\"{id:long}\")]`",
-            "`[HttpGet(\"{id:regex(^\\\\d+$)}\")]`"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ `{id:int}` matches only integer segments — /abc returns 404 without hitting your action.\n\n✗ `{id}` — matches any string (including /abc).\n✗ Regex — works but verbose; `int` is the canonical choice.\n✗ `long` — works too, but would also accept values outside the int range; use when you expect large IDs."
-    },
-    {
-        "question": "Razor Pages vs MVC in ASP.NET Core — what's the fundamental difference?",
-        "options": [
-            "MVC requires more configuration",
-            "Razor Pages is only for static sites",
-            "Razor Pages does not support model binding",
-            "Razor Pages organizes the app around page-centric files (`.cshtml` + `.cshtml.cs` PageModel); MVC organizes by controller/action. Both build on the same pipeline"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Razor Pages = page-per-file model. MVC = controller/action model. Both are first-class in ASP.NET Core and can coexist.\n\n✗ 'Static sites only' — no; full server-side rendering.\n✗ 'MVC requires more config' — both are template-generated.\n✗ 'No model binding' — Razor Pages fully supports model binding."
-    },
-    {
-        "question": "What is the correct ORDER of filter execution in an ASP.NET Core action?",
-        "options": [
-            "Result → Action → Authorization → Resource → Exception",
-            "Exception → Authorization → Resource → Action → Result",
-            "Authorization → Resource → Action → Exception → Result",
-            "Action → Result → Authorization → Exception → Resource"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ Authorization → Resource → Action → Exception → Result — the ASP.NET Core filter pipeline order. Each type has `OnExecuting` and `OnExecuted` phases.\n\n✗ Wrong orderings — each of these puts a filter before authorization, which is a security risk.\n✗ Similar mismatch.\n✗ Same."
-    },
-    {
-        "question": "What's the difference between authentication and authorization in ASP.NET Core?",
-        "options": [
-            "Authentication determines WHO you are; authorization determines WHAT you can do",
-            "Authorization determines WHO you are; authentication determines WHAT you can do",
-            "Both are handled by the same middleware",
-            "They are synonyms"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ Authentication = identity (login). Authorization = permissions (can you access this?). Auth happens first, then authz.\n\n✗ 'Synonyms' — distinct concerns.\n✗ 'Reversed' — backward.\n✗ 'Same middleware' — `UseAuthentication()` and `UseAuthorization()` are separate."
-    },
-    {
-        "question": "You're setting up JWT Bearer authentication. Which of these is NOT validated by default when you configure `JwtBearerOptions`?",
-        "options": [
-            "Lifetime (`ValidateLifetime`)",
-            "Audience (`ValidAudience`)",
-            "The algorithm's specific private key — you only configure the public signing key",
-            "Issuer (`ValidIssuer`)"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ You configure the PUBLIC signing key (via `IssuerSigningKey` or discovery document). The private key lives on the auth server — the API never sees it.\n\n✗ Issuer — validated by default (set `ValidateIssuer=true`).\n✗ Audience — validated (`ValidateAudience=true`).\n✗ Lifetime — validated (`ValidateLifetime=true`)."
-    },
-    {
-        "question": "What's the difference between `IOptions<T>`, `IOptionsSnapshot<T>`, and `IOptionsMonitor<T>`?",
-        "options": [
-            "Only IOptions supports validation",
-            "They are aliases",
-            "IOptions = Scoped; IOptionsSnapshot = Transient; IOptionsMonitor = Singleton",
-            "IOptions = Singleton (never reloads); IOptionsSnapshot = Scoped (reloads per request); IOptionsMonitor = Singleton with change notifications"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ IOptions: singleton, no reloads. IOptionsSnapshot: scoped, reloads config per request. IOptionsMonitor: singleton + `.OnChange` events for live updates.\n\n✗ 'Aliases' — distinct lifetimes.\n✗ Wrong pairing.\n✗ 'Only IOptions validates' — all three support `ValidateDataAnnotations`."
-    },
-    {
-        "question": "Why prefer `IHttpClientFactory` over `new HttpClient()`?",
-        "options": [
-            "It is faster by 100x",
-            "It pools and manages underlying `HttpMessageHandler` instances — avoiding socket exhaustion from disposing HttpClients, while still rotating DNS",
-            "`new HttpClient()` does not work in ASP.NET Core",
-            "It is required for HTTPS"
+            "`builder.Services.AddDbContext<AppDb>();`",
+            "`builder.Services.AddDbContext<AppDb>(o => o.UseSqlServer(connStr));`",
+            "`builder.Services.AddSqlServer<AppDb>(connStr);`",
+            "`builder.Services.AddDatabase<AppDb>(connStr);`"
         ],
         "correctIndex": 1,
-        "justification": "✓ Creating HttpClients per request leaks sockets (TIME_WAIT). Static HttpClients never pick up DNS changes. IHttpClientFactory solves both.\n\n✗ '100x faster' — no dramatic perf difference; the benefit is correctness.\n✗ 'Required for HTTPS' — unrelated.\n✗ 'Doesn't work' — works fine, just incorrect for frequent use."
+        "justification": "✓ `AddDbContext<T>(options => options.UseSqlServer(connStr))` — the standard EF Core registration for SQL Server.\n\n✗ `AddDbContext<AppDb>()` — registers but no provider — will throw at runtime.\n✗ `AddSqlServer<>()` — not the API; `UseSqlServer` is the provider extension.\n✗ `AddDatabase<>()` — not real."
     },
     {
-        "question": "You need a long-running background task (e.g., processing a queue) in ASP.NET Core. What's the correct base class?",
+        "question": "You see `builder.Services.AddScoped<IUserService, UserService>();`. What does this mean?",
         "options": [
-            "`Timer` from `System.Threading`",
-            "`BackgroundService` — an abstract base class implementing `IHostedService` with a `ExecuteAsync(CancellationToken)` method",
-            "`IHostedService` implemented manually — the recommended pattern for complex work",
-            "`Task.Run()` inside a controller action"
+            "Register `IUserService` as a singleton",
+            "Register `UserService` as a transient",
+            "Register `IUserService` with `UserService` as its implementation, one instance per HTTP request",
+            "Register `UserService` for config only"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `AddScoped<TInterface, TImpl>()` = one instance per request. `AddSingleton` = one for app lifetime. `AddTransient` = new every resolution.\n\n✗ 'Singleton' — that's `AddSingleton`.\n✗ 'Transient' — that's `AddTransient`.\n✗ 'Config only' — services are for dependency injection, not config."
+    },
+    {
+        "question": "What's the difference between `app.UseAuthorization()` and `app.UseAuthentication()`?",
+        "options": [
+            "You only need one of them",
+            "Authentication validates WHO the user is (checks the token/cookie); authorization checks WHAT they can access",
+            "Authorization runs first, authentication second",
+            "They are identical"
         ],
         "correctIndex": 1,
-        "justification": "✓ `BackgroundService` is the standard abstraction — override `ExecuteAsync` and register with `AddHostedService<T>()`. Handles graceful shutdown via the token.\n\n✗ `Task.Run` in a controller — orphaned when the request ends; no shutdown hook.\n✗ 'IHostedService implemented manually' — works, but `BackgroundService` is the built-in base that most apps use.\n✗ `Timer` — could work but doesn't integrate with the DI host lifecycle."
+        "justification": "✓ `UseAuthentication()` establishes identity (sets `HttpContext.User`). `UseAuthorization()` then checks `[Authorize]` attributes and policies.\n\n✗ 'Identical' — different stages.\n✗ 'Authorization first' — auth MUST come first, or `User` is empty.\n✗ 'Only one' — you need both if you use either."
     },
     {
-        "question": "Which health check endpoint tells Kubernetes that the app is ALIVE (vs. READY to serve traffic)?",
+        "question": "You call `await fetch()` (JS) to your ASP.NET Core API and it fails with a CORS error. Where do you configure the fix?",
         "options": [
-            "`/hc` — Kubernetes convention",
-            "`/health/ready` — liveness",
-            "`/health/live` — liveness (process is running); `/health/ready` — readiness (dependencies up)",
-            "`/health` — both"
+            "You cannot fix CORS from the API",
+            "In appsettings.json only",
+            "In Program.cs: `builder.Services.AddCors(...)` + `app.UseCors(...)` before `UseAuthorization()`",
+            "In the controller with `[EnableCors]` — the middleware is not needed"
         ],
         "correctIndex": 2,
-        "justification": "✓ Liveness = is the process healthy enough not to restart. Readiness = can it serve traffic (DB reachable, cache warm). K8s uses both.\n\n✗ 'Reversed' — a common mistake.\n✗ '`/health` for both' — possible but loses the distinction.\n✗ '`/hc`' — no such convention; the URL is whatever you configure."
+        "justification": "✓ Add a policy in `AddCors`, apply it with `UseCors(...)` between `UseRouting` and `UseAuthentication`. The server controls CORS, not the client.\n\n✗ 'appsettings only' — config there can populate the policy but you still wire middleware.\n✗ `[EnableCors]` alone — the middleware must be in the pipeline.\n✗ 'Cannot fix' — you absolutely can."
     },
     {
-        "question": "You configure `AddCors` with a specific origin. Where should `UseCors()` be placed in the pipeline?",
+        "question": "You deploy to IIS and API requests return 500, but no exception is logged. What's the most likely Program.cs gap?",
         "options": [
-            "At the very end, right before `MapControllers`",
-            "After `UseAuthorization`",
-            "Before `UseRouting`",
-            "Between `UseRouting` and `UseAuthorization`, so preflight OPTIONS requests are not blocked by auth"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ CORS must be after `UseRouting` (so it knows the endpoint) but before `UseAuthentication`/`UseAuthorization` — otherwise preflight requests (which have no auth) get rejected.\n\n✗ 'At the very end' — too late; auth runs first.\n✗ 'Before UseRouting' — no route context.\n✗ 'After UseAuthorization' — preflight is blocked."
-    },
-    {
-        "question": "What does ASP.NET Core Output Caching (`.NET 7+`) actually cache?",
-        "options": [
-            "The full HTTP response — server-side, keyed by route + query + select headers, with explicit tags for eviction",
-            "Only JSON bodies",
-            "Only static files",
-            "Only the DB query result inside the action"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ Output caching stores the fully-serialized HTTP response server-side. Different from Response Caching (which is client/proxy-driven).\n\n✗ 'Only static files' — that's `UseStaticFiles()`.\n✗ 'Only JSON' — full response, any content type.\n✗ 'Only DB result' — separate concern (EF compiled queries, etc.)."
-    },
-    {
-        "question": "The rate limiter (`AddRateLimiter`) is added to the pipeline with `.UseRateLimiter()`. When should it run?",
-        "options": [
-            "As early as possible after routing — before auth for unauthenticated paths, after auth if the limit is per-user",
-            "Only inside controllers",
-            "Only for static files",
-            "Only at the very end after `MapControllers`"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ Position matters: global rate limiting before auth limits anonymous floods; per-user limiting needs auth first. `.UseRateLimiter()` goes where the policy needs it.\n\n✗ 'At the end' — too late; the request already executed.\n✗ 'Inside controllers' — that's manual counting, not the middleware.\n✗ 'Static files' — unrelated."
-    },
-    {
-        "question": "You want to share an `IDbConnection` per HTTP request across multiple repositories. Which DI lifetime?",
-        "options": [
-            "Singleton — the connection is thread-safe",
-            "Transient — new connection per repository call",
-            "Per-thread — ThreadLocal",
-            "Scoped — one connection per request, disposed at request end"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Scoped matches the request unit-of-work. Dispose on request end returns to the pool. Multiple repos share the connection within one request safely.\n\n✗ 'Singleton' — SqlConnection is NOT thread-safe; multiple requests will corrupt it.\n✗ 'Transient' — works but opens/closes more often than needed; loses transaction scope.\n✗ 'ThreadLocal' — thread-pool threads are reused across requests; state leaks."
-    },
-    {
-        "question": "Where should you read the SQL Server connection string in ASP.NET Core?",
-        "options": [
-            "Directly from `Environment.GetEnvironmentVariable(\"SQL_CONN\")`",
-            "Inside each repository's constructor",
-            "`builder.Configuration.GetConnectionString(\"Default\")` — merges appsettings, environment variables, and User Secrets",
-            "Hard-coded in `Program.cs`"
+            "You forgot `app.MapGet`",
+            "You need to set `ASPNETCORE_ENVIRONMENT=Production` in code",
+            "You're missing `app.UseExceptionHandler()` (or logging is off) — errors get swallowed and IIS shows a generic 500",
+            "You didn't set `Encrypt=True` in the connection string"
         ],
         "correctIndex": 2,
-        "justification": "✓ `GetConnectionString` reads from the `ConnectionStrings` section — honoring appsettings + env vars + User Secrets. Clean and testable.\n\n✗ 'Environment.GetEnvironmentVariable directly' — bypasses the config hierarchy.\n✗ 'Hard-coded' — no; use config.\n✗ 'In each repo constructor' — the connection string should be config-driven and injected."
+        "justification": "✓ Without `UseExceptionHandler` + logging, unhandled exceptions surface as 500 with no detail. Also check the stdout log under `\\logs\\`.\n\n✗ 'Forgot MapGet' — the request wouldn't route, not 500.\n✗ 'Encrypt=True' — DB encryption error would show a specific SqlException.\n✗ 'Env var in code' — set in IIS/appsettings, not code."
     },
     {
-        "question": "You're writing a repository with ADO.NET in ASP.NET Core. Which pattern scales best?",
+        "question": "You change `appsettings.json`, redeploy, but the new value is ignored. What's the most likely cause?",
         "options": [
-            "A shared static connection with a lock",
-            "A long-lived Singleton connection",
-            "Each method opens its own connection",
-            "Inject `IDbConnection` as Scoped — one connection per request, shared across repos — and use async APIs inside the action"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Scoped connection + async APIs is the recommended pattern. It respects transactions across repositories within a request and avoids pool churn.\n\n✗ 'Each method opens own connection' — works but excessive opens; hard to share transactions.\n✗ 'Singleton' — thread-unsafe.\n✗ 'Shared + lock' — kills concurrency."
-    },
-    {
-        "question": "Which is TRUE about async ADO.NET inside an ASP.NET Core controller action?",
-        "options": [
-            "Use `Task.Run(() => cmd.ExecuteReader())` to free the thread",
-            "`async Task<IActionResult>` with `await cmd.ExecuteReaderAsync(ct)` — pass the request's `HttpContext.RequestAborted` token",
-            "Synchronous calls are faster in controllers",
-            "Only `ExecuteScalarAsync` is truly async"
+            "You forgot `builder.Services.AddConfig()`",
+            "The environment-specific `appsettings.Production.json` overrides your key — or an environment variable wins",
+            "You must restart the app after every key change",
+            "Config is read-only in production"
         ],
         "correctIndex": 1,
-        "justification": "✓ Async action methods with `ExecuteReaderAsync` free the thread during DB I/O. Passing `RequestAborted` cancels the query when the client disconnects.\n\n✗ 'Sync faster' — true for tiny queries but blocks the thread under load.\n✗ 'Task.Run wrapping sync' — wastes a thread on a busy pool thread.\n✗ 'Only ExecuteScalarAsync' — all Execute* methods have async variants."
+        "justification": "✓ Precedence: env vars > appsettings.Production.json > appsettings.json. If `appsettings.Production.json` sets the same key, your appsettings.json change is ignored.\n\n✗ 'Read-only in production' — no.\n✗ `AddConfig()` — not real; config is auto-loaded.\n✗ 'Must restart' — some providers reload, but appsettings requires restart by default. Not the cause of silent override."
     },
     {
-        "question": "ADO.NET vs EF Core — when would you deliberately choose ADO.NET?",
+        "question": "Your API runs fine on localhost but fails to connect to SQL when deployed to Azure App Service. Most likely cause?",
         "options": [
-            "Only in .NET Framework",
-            "When you need raw performance, complex queries EF can't translate, or fine-grained control over SQL and transaction scope",
-            "When using SQLite",
-            "Never — EF Core is always better"
-        ],
-        "correctIndex": 1,
-        "justification": "✓ ADO.NET shines for: raw SQL performance, complex reporting queries, precise control over query plan, bulk operations. EF Core is better for CRUD-heavy apps with domain models.\n\n✗ 'EF always better' — false; production code often mixes both.\n✗ 'Only .NET Framework' — works in .NET 8/9.\n✗ 'SQLite' — both support SQLite."
-    },
-    {
-        "question": "Which configuration source has the HIGHEST precedence in ASP.NET Core by default?",
-        "options": [
-            "appsettings.json",
-            "User Secrets",
-            "Environment variables and command-line args (loaded last, override appsettings and User Secrets)",
-            "appsettings.Development.json"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ Later sources override earlier ones. Default order: appsettings → appsettings.{Env} → User Secrets (dev) → Env Vars → Command-line. Env vars win unless you explicitly add more sources after them.\n\n✗ appsettings — loaded first, overridden.\n✗ User Secrets — loaded before env vars.\n✗ appsettings.Development — before User Secrets and env vars."
-    },
-    {
-        "question": "What's the practical difference between `ILogger` and `ILogger<T>`?",
-        "options": [
-            "They are identical",
-            "`ILogger<T>` only works in ASP.NET Core, not console apps",
-            "`ILogger` is deprecated",
-            "`ILogger<T>` carries a CATEGORY = typeof(T).FullName — enabling per-category filtering in config"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `ILogger<T>` adds a `CategoryName` (usually the class's full name) — lets you set log levels per category in appsettings. `ILogger` has no category.\n\n✗ 'Deprecated' — both are current.\n✗ 'Identical' — category is the difference.\n✗ 'Only web' — works in any .NET app."
-    },
-    {
-        "question": "Why add `app.UseHttpsRedirection()` early in the pipeline?",
-        "options": [
-            "It redirects HTTP to HTTPS — typically placed after `UseHttpsRedirection` should come before any logic that might leak data over HTTP",
-            "It only works in Development",
-            "It blocks all HTTP requests without TLS 1.3",
-            "It compresses responses over HTTPS"
+            "The App Service can't reach the SQL server — the SQL firewall needs the App Service's outbound IPs allowed, or use a private endpoint",
+            "You must use `Integrated Security=True` in Azure",
+            "Azure doesn't support SQL Server",
+            "Connection strings can't be used in Azure"
         ],
         "correctIndex": 0,
-        "justification": "✓ Redirect HTTP → HTTPS early. In production behind a reverse proxy, configure `ForwardedHeaders` so the redirect respects `X-Forwarded-Proto`.\n\n✗ 'Blocks without TLS 1.3' — no; uses 302 redirect.\n✗ 'Only Development' — meant for production.\n✗ 'Compresses over HTTPS' — that's Response Compression middleware."
+        "justification": "✓ Azure SQL enforces a firewall. App Service outbound IPs must be whitelisted (or use a VNet/private endpoint). `Integrated Security` typically doesn't work between App Service and Azure SQL anyway — use SQL auth or managed identity.\n\n✗ 'Doesn't support SQL' — Azure SQL is a first-class product.\n✗ 'Must use Integrated' — usually the opposite.\n✗ 'Cannot use connection strings' — standard practice."
     },
     {
-        "question": "You're using ASP.NET Core User Secrets in development. Where are they actually stored?",
+        "question": "Why should you NEVER hardcode the connection string in Program.cs?",
         "options": [
-            "In the user's profile folder (e.g., `%APPDATA%\\Microsoft\\UserSecrets\\<id>`) — never in source control",
-            "In environment variables",
-            "In `appsettings.json` in the project folder",
-            "In `Properties/secrets.json` — committed to source control"
+            "It's not allowed by the compiler",
+            "It only works with SQL Server",
+            "It makes the app slower",
+            "It ends up in source control — credentials leak publicly; use appsettings + User Secrets (dev) + env vars / Key Vault (prod)"
         ],
-        "correctIndex": 0,
-        "justification": "✓ User Secrets live outside the project — in the user's AppData profile keyed by project ID. Perfect for local dev credentials.\n\n✗ 'In appsettings.json' — defeats the purpose.\n✗ 'Committed secrets.json' — never commit secrets.\n✗ 'In env vars' — that's a different provider."
+        "correctIndex": 3,
+        "justification": "✓ Committed code = leaked secrets. The correct pattern: appsettings for non-sensitive config, User Secrets for local dev, env vars / Key Vault / Azure Managed Identity for production.\n\n✗ 'Only SQL Server' — hardcoding works for any DB.\n✗ 'Not allowed by compiler' — compiles fine.\n✗ 'Slower' — no performance impact."
     },
     {
-        "question": "A middleware short-circuits by NOT calling `next()`. What happens?",
+        "question": "You have a controller action that throws `ObjectDisposedException` on `DbContext` after the response starts. Why?",
         "options": [
-            "The next middleware runs anyway",
-            "The request stops — no downstream middleware runs; the response status and body come from the short-circuiting middleware",
-            "The browser reloads the page",
-            "The pipeline throws"
+            "You're using `async void` on the action and the request ended before the DB call",
+            "`DbContext` is thread-unsafe and needs a Mutex",
+            "`DbContext` was disposed by DI after request end — likely you saved a reference and used it later (e.g., in `Task.Run`, a `Task.Delay`, or a background job)",
+            "You must call `db.Dispose()` manually after every action"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ The DI container disposes Scoped services when the request ends. If code runs AFTER the response returns (fire-and-forget `Task.Run`, timers), the DbContext is already disposed. Fix: use a scoped service or background queue with its own scope.\n\n✗ 'async void' — could be a factor, but the root is outliving the scope.\n✗ 'Must call Dispose manually' — DI handles this.\n✗ 'Mutex' — thread safety is a different issue."
+    },
+    {
+        "question": "A controller action returns `NotFound()`. What HTTP status does the client receive?",
+        "options": [
+            "204 No Content",
+            "200 OK",
+            "404 Not Found",
+            "500 Internal Server Error"
+        ],
+        "correctIndex": 2,
+        "justification": "✓ `NotFound()` = 404. Return this when the resource doesn't exist.\n\n✗ 200 — `Ok(...)` returns 200.\n✗ 204 — `NoContent()` returns 204 (success, no body).\n✗ 500 — `StatusCode(500)` or an unhandled exception."
+    },
+    {
+        "question": "You POST valid JSON to an API action, but the model comes in null. Most likely cause?",
+        "options": [
+            "`[ApiController]` is missing",
+            "The property names don't match the JSON (case-sensitive depending on serializer) or the `Content-Type` header isn't `application/json`",
+            "You forgot `[HttpGet]`",
+            "The DB is offline"
         ],
         "correctIndex": 1,
-        "justification": "✓ Short-circuiting is a legitimate pattern — e.g., `UseStatusCodePages`, auth challenges, rate limiter. The response is whatever you wrote.\n\n✗ 'Throws' — no.\n✗ 'Browser reload' — no.\n✗ 'Runs anyway' — calling `next()` is the way downstream code runs."
+        "justification": "✓ Model binding requires the input formatter to match. `Content-Type: application/json` is required, and the JSON property names must match the DTO (System.Text.Json is case-insensitive by default in ASP.NET Core, but custom serializers may differ).\n\n✗ 'DB offline' — separate concern; binding happens before DB access.\n✗ `[ApiController]` — enables conventions but isn't required for binding.\n✗ `[HttpGet]` — GET has no body; you'd use `[HttpPost]`."
     },
     {
-        "question": "Where can you read the currently matched endpoint inside middleware?",
+        "question": "You want to read `HttpContext.RequestAborted` in a controller to stop DB work when the client disconnects. Where does it come from?",
         "options": [
-            "Only inside controllers",
-            "`HttpContext.GetRouteData()` — a routing API",
-            "`HttpContext.Request.RouteValues` only",
-            "`HttpContext.GetEndpoint()` — populated AFTER `UseRouting()`"
+            "It requires an extra NuGet package",
+            "It's a static property",
+            "You must create it yourself",
+            "It's a CancellationToken on the current HttpContext, available as a property or by injecting `CancellationToken` into the action"
         ],
         "correctIndex": 3,
-        "justification": "✓ `HttpContext.GetEndpoint()` returns the endpoint chosen by routing. Must be called after `UseRouting()` — before that, it returns null.\n\n✗ 'RouteValues only' — those are route PARAMETERS, not the endpoint metadata.\n✗ 'Only inside controllers' — middleware can access it too.\n✗ 'GetRouteData' — that returns RouteData, not the Endpoint."
+        "justification": "✓ `HttpContext.RequestAborted` is a CancellationToken that fires when the client disconnects. Best practice: accept a `CancellationToken` parameter in the action — ASP.NET Core injects it.\n\n✗ 'Static' — it's per-request.\n✗ 'Create yourself' — the framework provides it.\n✗ 'Extra package' — built into ASP.NET Core."
     },
     {
-        "question": "`HttpContext.RequestServices` — when should you use it directly?",
+        "question": "Which property returns the full URL of the current request (including scheme, host, path, and query)?",
         "options": [
-            "Only for logging",
-            "Never — it's deprecated",
-            "Always — it's the fastest way to resolve services",
-            "Rarely — prefer constructor injection; use RequestServices only in middleware or when constructing per-request dependencies dynamically"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ RequestServices is a service locator — hides dependencies, hurts testability. Use it only in infrastructure code (middleware, filters) where constructor injection isn't possible.\n\n✗ 'Always fastest' — no; and it's an anti-pattern.\n✗ 'Deprecated' — still supported.\n✗ 'Only for logging' — no such restriction."
-    },
-    {
-        "question": "You need to know if the app is running in Development or Production. Which is correct?",
-        "options": [
-            "`Configuration[\"ASPNETCORE_ENVIRONMENT\"]` — reading directly from config",
-            "`Environment.GetEnvironmentVariable(\"ENV\")`",
-            "`Debugger.IsAttached`",
-            "`app.Environment.IsDevelopment()` (or `IsProduction`, `IsStaging`, or check `EnvironmentName` directly)"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `IWebHostEnvironment.EnvironmentName` / `.IsDevelopment()` — populated from `ASPNETCORE_ENVIRONMENT`. Use these helpers.\n\n✗ 'Reading config directly' — works but bypasses helpers that handle the string comparison.\n✗ 'Env var' — the framework reads ASPNETCORE_ENVIRONMENT into `IWebHostEnvironment`.\n✗ 'Debugger.IsAttached' — determines debugging, not environment."
-    },
-    {
-        "question": "How does `appsettings.Production.json` interact with `appsettings.json`?",
-        "options": [
-            "It is IGNORED in production — only appsettings.json loads",
-            "You must load it manually with `AddJsonFile`",
-            "It overrides specific keys from appsettings.json in the Production environment — merged, not replaced",
-            "It replaces appsettings.json entirely"
+            "`HttpContext.Request.QueryString`",
+            "`HttpContext.Request.Host`",
+            "`HttpContext.Request.GetDisplayUrl()` (or build from Scheme + Host + PathBase + Path + QueryString)",
+            "`HttpContext.Request.Path`"
         ],
         "correctIndex": 2,
-        "justification": "✓ The environment-specific file is loaded AFTER appsettings.json and overrides matching keys. Non-overridden keys come from appsettings.json.\n\n✗ 'Replaces entirely' — a common belief; only matching keys override.\n✗ 'Ignored in Production' — loaded based on `ASPNETCORE_ENVIRONMENT=Production`.\n✗ 'Manual load' — automatic in the default host."
+        "justification": "✓ `GetDisplayUrl()` (from Microsoft.AspNetCore.Http.Extensions) gives the full URL. Or compose it manually from `Scheme`, `Host`, `PathBase`, `Path`, `QueryString`.\n\n✗ `Path` — only the path, not host/scheme.\n✗ `QueryString` — only the query part.\n✗ `Host` — only host + port."
     },
     {
-        "question": "What does `ProblemDetails` (RFC 7807) provide in ASP.NET Core error responses?",
+        "question": "You want to return JSON from a controller action with a custom status code (say 422). Which is correct?",
         "options": [
-            "A JSON error shape with standard fields (`type`, `title`, `status`, `detail`, `instance`) — enabling clients to handle errors uniformly",
-            "A specific CSS style for error pages",
-            "A binary error format",
-            "A replacement for HTTP status codes"
+            "`return StatusCode(422, data);`",
+            "`return Json(data);`",
+            "`throw new HttpException(422);`",
+            "`return BadRequest(data);` — it returns 422"
         ],
         "correctIndex": 0,
-        "justification": "✓ ProblemDetails standardizes error JSON across APIs — clients can parse one shape. `builder.Services.AddProblemDetails()` + `app.UseExceptionHandler()` enables it.\n\n✗ 'Binary format' — JSON.\n✗ 'CSS style' — not styling.\n✗ 'Replaces status codes' — status codes stay; ProblemDetails adds a body."
+        "justification": "✓ `StatusCode(422, data)` returns the exact code with a body. `UnprocessableEntity(data)` is a shorthand for 422 if it exists in your framework version.\n\n✗ `Json(data)` — returns 200 with JSON.\n✗ `BadRequest(data)` — returns 400, not 422.\n✗ `HttpException` — not the ASP.NET Core pattern; use IActionResult."
     },
     {
-        "question": "How does ASP.NET Core prevent CSRF attacks on forms?",
+        "question": "You want to return a file from a controller. Which is correct?",
         "options": [
-            "CORS policies",
-            "Auto-injected `__RequestVerificationToken` hidden field validated server-side by `[ValidateAntiForgeryToken]` / tag helpers",
-            "HTTPS only",
-            "JWT authentication"
+            "`return Stream(fileBytes);`",
+            "`return Ok(fileBytes);`",
+            "`return Content(fileBytes.ToString());`",
+            "`return File(bytes, \"application/pdf\", \"report.pdf\");`"
         ],
-        "correctIndex": 1,
-        "justification": "✓ Anti-forgery tokens bind the form to the user's session. In ASP.NET Core, `<form>` tag helper injects the token; `[AutoValidateAntiforgeryToken]` or default MVC validation checks it.\n\n✗ 'HTTPS only' — HTTPS prevents sniffing, not forged requests.\n✗ 'JWT authentication' — JWT in a header is immune to traditional CSRF but doesn't protect cookie-based flows.\n✗ 'CORS policies' — restrict cross-origin calls but don't validate intent."
+        "correctIndex": 3,
+        "justification": "✓ `File(bytes, contentType, fileName)` streams the file with correct headers for download.\n\n✗ `Ok(bytes)` — returns 200 with a JSON-ish serialization, no download headers.\n✗ `Stream(...)` — not on ControllerBase.\n✗ `Content(fileBytes.ToString())` — nonsense; you'd lose the binary content."
     },
     {
-        "question": "Which is TRUE about session state in ASP.NET Core?",
+        "question": "Why check `if (!ModelState.IsValid) return BadRequest(ModelState);` inside an `[ApiController]` action?",
         "options": [
-            "It requires a database",
-            "It is enabled by default",
-            "You must explicitly `AddSession`, configure a cache (memory, Redis, SQL), and call `UseSession` — plus session cookies are signed but NOT encrypted",
-            "It is stored in memory on the web server only"
+            "It's required for GET requests",
+            "Only true in .NET Framework",
+            "You don't need to — `[ApiController]` auto-returns 400 with ProblemDetails when ModelState is invalid, so manual checks are redundant",
+            "It's required by the compiler"
         ],
         "correctIndex": 2,
-        "justification": "✓ Session is opt-in. Configure `AddSession` + `IDistributedCache`. Session cookies hold a signed ID; the DATA lives in the cache, encrypted only if you use `IDataProtector` on values.\n\n✗ 'Enabled by default' — no.\n✗ 'Memory only' — Redis/SQL providers exist.\n✗ 'Requires DB' — memory or Redis work too."
-    },
-    {
-        "question": "You configure `AddDistributedMemoryCache()`. What does this do for session state?",
-        "options": [
-            "Stores sessions in cookies",
-            "Stores session data in each server's memory — sessions do NOT persist across restarts and are not shared across nodes",
-            "Requires Redis",
-            "Makes sessions shared across multiple servers"
-        ],
-        "correctIndex": 1,
-        "justification": "✓ `AddDistributedMemoryCache` is a distributed-cache INTERFACE backed by in-memory storage. It's useful for single-server dev, but sessions don't survive restarts and aren't shared across nodes. Use Redis/SQL for production multi-node.\n\n✗ 'Shared across servers' — opposite.\n✗ 'Requires Redis' — that's `AddStackExchangeRedisCache`.\n✗ 'In cookies' — cookie stores only the session ID."
-    },
-    {
-        "question": "Which of these is a RESPONSE caching middleware (client/proxy) vs OUTPUT caching (server)?",
-        "options": [
-            "Both are deprecated",
-            "They are identical",
-            "Response caching is server-side; output caching is browser-only",
-            "`UseResponseCaching` — sends `Cache-Control` headers so browsers/proxies cache; `AddOutputCache`/`UseOutputCache` — caches responses server-side"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ Response Caching = HTTP headers for downstream caches. Output Caching = in-process cache of the server's own response. Different layers.\n\n✗ 'Identical' — very different.\n✗ 'Reversed' — response caching is client-side via headers.\n✗ 'Deprecated' — both current."
-    },
-    {
-        "question": "A `BackgroundService.ExecuteAsync` needs the DbContext. Which is the correct pattern?",
-        "options": [
-            "Inject `DbContext` directly — it will be scoped correctly",
-            "Use `HttpContext.RequestServices`",
-            "Use `new DbContext()`",
-            "Inject `IServiceScopeFactory` and create a scope per iteration — because BackgroundService is a singleton and DbContext is scoped"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `BackgroundService` is a singleton. Inject `IServiceScopeFactory`, call `CreateScope()` per iteration, resolve the DbContext from the scope, dispose the scope.\n\n✗ 'Inject directly' — captive dependency; DI throws or DbContext leaks.\n✗ 'HttpContext' — no HttpContext in background services.\n✗ 'new DbContext' — bypasses DI, config, connection pooling."
-    },
-    {
-        "question": "You want a strongly-typed configuration section. Which pattern is correct?",
-        "options": [
-            "Use `Environment.GetEnvironmentVariable`",
-            "Hard-code options in a static class",
-            "Read `Configuration[\"My:Key\"]` directly in every class",
-            "`builder.Services.Configure<MyOptions>(builder.Configuration.GetSection(\"My\"));` + inject `IOptions<MyOptions>`"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ The Options pattern — `Configure<T>(section)` + inject `IOptions<T>`. Bind once, use strongly-typed everywhere, testable, supports validation.\n\n✗ 'Read directly everywhere' — fragile string keys, no compile-time safety.\n✗ 'Static hardcode' — no configuration flexibility.\n✗ 'Env vars only' — breaks the config provider hierarchy."
-    },
-    {
-        "question": "In ASP.NET Core, what does `app.MapGet(\"/hi\", () => \"Hello\")` return to the client?",
-        "options": [
-            "An error — strings are not valid return types",
-            "A redirect",
-            "200 OK with `application/json` body `\"Hello\"` — minimal APIs serialize string returns as JSON by default",
-            "200 OK with `text/plain` body 'Hello'"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ Minimal APIs serialize returned strings to JSON by default (a common surprise). To return plain text, use `Results.Text(\"Hello\")` or `Results.Content(..., \"text/plain\")`.\n\n✗ 'text/plain body' — only if you explicitly use Results.Text.\n✗ 'Redirect' — no.\n✗ 'Error' — strings are valid."
-    },
-    {
-        "question": "Which authorization policy approach is MOST testable in ASP.NET Core?",
-        "options": [
-            "Session state checks",
-            "Role checks inside the controller with `if (User.IsInRole(...))`",
-            "Policy-based authorization with `[Authorize(Policy = \"X\")]` + `IAuthorizationHandler` registered in DI",
-            "Custom middleware that inspects every request"
-        ],
-        "correctIndex": 2,
-        "justification": "✓ Policy-based auth is declarative, DI-integrated, and unit-testable via the handler. Role checks in controllers mix concerns and aren't reusable.\n\n✗ 'if IsInRole inside action' — scattered logic; hard to reuse or test.\n✗ 'Custom middleware' — orthogonal to auth pipeline; misses endpoint metadata.\n✗ 'Session' — stateful, doesn't scale across nodes."
-    },
-    {
-        "question": "You need to test an ASP.NET Core API without a real SQL Server. What's the least invasive approach?",
-        "options": [
-            "Use reflection to replace SqlConnection globally",
-            "Replace all ADO.NET code with a mock — production code must not change",
-            "Skip integration tests — unit tests only",
-            "Use `WebApplicationFactory` + swap `IDbConnection` for an in-memory or SQLite connection via `ConfigureServices` in the test"
-        ],
-        "correctIndex": 3,
-        "justification": "✓ `WebApplicationFactory<Program>` boots the real pipeline with overridden services — inject SQLite in-memory or a fake `IDbConnection`. Production code unchanged.\n\n✗ 'Mock everything' — too invasive; misses pipeline wiring.\n✗ 'Reflection hack' — fragile.\n✗ 'Skip integration' — you'd miss DI, routing, filters bugs."
-    },
-    {
-        "question": "What does `app.UseExceptionHandler()` do in production?",
-        "options": [
-            "Catches unhandled exceptions in downstream middleware and re-executes the request against a specified handler (e.g., `/error`) or returns a `ProblemDetails` payload",
-            "Only works in Development",
-            "Returns HTML error pages only",
-            "Logs and re-throws"
-        ],
-        "correctIndex": 0,
-        "justification": "✓ `UseExceptionHandler` wraps downstream middleware in try/catch. On exception, it re-runs the request to `/error` (custom endpoint) or generates ProblemDetails via `AddProblemDetails`.\n\n✗ 'Logs and re-throws' — that's `UseDeveloperExceptionPage` behaviour under dev.\n✗ 'Only Development' — meant for production.\n✗ 'HTML only' — ProblemDetails returns JSON for API requests."
+        "justification": "✓ `[ApiController]` installs a filter that auto-returns 400 with a `ProblemDetails` body when `ModelState` is invalid — before your action even runs.\n\n✗ 'Required by compiler' — compiles fine without it.\n✗ '.NET Framework' — the auto behavior is .NET Core+.\n✗ 'GET requests' — related to binding, not method type."
     }
 ];
