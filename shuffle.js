@@ -1,6 +1,6 @@
 // shuffle.js — run once: node shuffle.js
 const fs = require('fs');
-const path = 'js/data/csharp-data.js';
+const path = 'js/data/js-data.js';
 
 const raw = fs.readFileSync(path, 'utf8');
 const match = raw.match(/var quizData\s*=\s*(\[[\s\S]*?\]);\s*$/m);
