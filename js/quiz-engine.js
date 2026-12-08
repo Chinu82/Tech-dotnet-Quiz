@@ -427,13 +427,20 @@
             });
             card.appendChild(list);
 
-            if (st.answered && (answer === -1 || answer !== q.correctIndex)) {
+                        if (st.answered) {
                 var fb = document.createElement('div');
                 fb.className = 'feedback-section active';
+                if (answer !== -1 && answer === q.correctIndex) {
+                    fb.classList.add('feedback-correct');
+                }
+
+                var titleText;
+                if (answer === -1) titleText = '⏱ Time\'s up — here\'s the answer';
+                else if (answer === q.correctIndex) titleText = '✓ Correct — here\'s why';
+                else titleText = '❌ Incorrect — here\'s why';
+
                 fb.innerHTML =
-                    '<div class="feedback-title">' +
-                        (answer === -1 ? '⏱ Time\'s up — here\'s the answer' : '❌ Incorrect — here\'s why') +
-                    '</div>' +
+                    '<div class="feedback-title">' + titleText + '</div>' +
                     '<div class="justification"></div>' +
                     '<pre class="demo-code-block"><code></code></pre>' +
                     '<button type="button" class="run-demo-btn" style="display:none;">▶ Run Demo</button>';
